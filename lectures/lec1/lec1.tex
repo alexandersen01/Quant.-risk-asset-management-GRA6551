@@ -1,0 +1,133 @@
+\documentclass[10pt]{article}
+
+\usepackage{parskip}
+\usepackage[margin=1in]{geometry} 
+\usepackage{amsmath,amsthm,amssymb, graphicx, multicol, array}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{float}
+\usepackage{href-ul}
+ 
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+ 
+\newenvironment{problem}[2][Problem]{\begin{trivlist}
+\item[\hskip \labelsep {\bfseries #1}\hskip \labelsep {\bfseries #2.}]}{\end{trivlist}}
+
+\begin{document}
+ 
+\title{Course Intro\\Some measures of risk}
+\author{Jakob Sverre Alexandersen\\
+GRA6551 Quantitative Risk and Asset Management\\
+Lecture 1}
+\maketitle
+
+\tableofcontents
+\newpage
+\section{About this course}
+\begin{itemize}
+    \item No single textbook
+    \item \textbf{Assignments} are not graded nor turned in
+    \item Focuses on general principles and tools (with a statistical perspective) in risk and portfolio management 
+    \item More emphasis on portfolios of traded financial assets 
+    \item Practical course, statistical learning skills needed 
+\end{itemize}
+\section{Review (univariate): prob. distribution, pdf, cdf, inv. cdf, quantiles}
+\begin{itemize}
+    \item Sufficient to think of a univariate \textit{probability distribution} (e.g. Gaussian, student-t, chi-sq, F...) as characterized by a \textit{probability function (probability density function if continuous)} $p(y | \theta) $, where $\theta $ is a vector of parameters, with the properties that $p(y|\theta) \ge 0\quad\forall y, \int_{-\infty}^{\infty}p(y|\theta)dy = 1 $, and $\int_{a}^{b}p(y|\theta)dy = \text{prob}(a \le y \le b) $, and by a \textit{cumulative distribution function} (or simply distribution function)
+    \begin{gather*}
+        F(y^*|\theta)dy \equiv \text{Pr}[(y \le y^*)|\theta] = \int_{-\infty}^{y^*}p(y|\theta)dy
+    \end{gather*}
+    \item The cdf maps a value of $y $ to a value in the interval [1, 0]. The \textit{inverse cdf} $G(g|\theta)$ maps the interval [1, 0] onto a value $y $, s.t. $y = G\big(F(y)\big) $. The value $y = G(q|\theta) $ is the $q $-th quantile of the distribution.
+\end{itemize}
+\section{Skew, kurtosis, fat tails}
+\subsection{Skew}
+\begin{itemize}
+    \item Broadly, a distribution is said to be skewed if it is asymmetric. There are several measures (and therefore dimensions) of skew. By far the most common is
+    \begin{gather*}
+        \text{skew} = E(y - \mu)^3 / \sigma^3
+    \end{gather*}
+    where $\mu = E(y) \text{ and } \sigma = \sqrt{\text{var}(y)}$ denote the mean and variance in either an unconditional or conditional distribution. All symmetric distributions have zero skewness. 
+    \item This definition: i) requires $\text{var}(y) $ to exist, ii) if the true distribution has fat tails, the sample analogue 
+    \begin{gather*}
+        \frac{1 / n\sum\left(y_t - \hat{\mu}\right)^3}{\left(1 / n\sum\left(y_t - \hat{\mu}\right)^2\right)^{3/2}}
+    \end{gather*}
+    has large sampling error. This is because it has two features that makes it sensitive to outliers: the third power in the numerator, and in fat-tailed distributions (e.g. student-t with low df, Pareto) we are more likely see such extreme values, so sample skewness varies a lot from sample to sample. 
+
+    This can be simulated by choosing a distribution with finite variance but fat tails, e.g. a student-t with $v = 4 $ df (variance exists for $v > 2 $). Fix a sample size $n $, repeat many times, draw a sample of size $n $, compute the sample skewness, and look at the empirical distribution.
+
+    Large sampling error in this context means that if you take two samples from a fat-tailed distribution with the same size and same true skewness, the two estimated skewness, the two estimated skewness values can be very far apart. In repeated sampling, the estimator is very noisy: high variance, high probability of extreme estimated skewness even when the true skewness is 0. 
+\end{itemize}
+\newpage 
+\subsection{Kurtosis, fat tails}
+\begin{itemize}
+    \item The kurtosis is the most popular measure of tail thickness. It is defined as 
+    \begin{gather*}
+        \text{kurtosis} = E(y - \mu)^4 / \sigma^4
+    \end{gather*}
+    with sample analogue
+    \begin{gather*}
+        \frac{1 / n\sum\left(y_t - \hat{\mu}\right)^4}{\left(1 / n\sum\left(y_t - \hat{\mu}\right)^2\right)^{2}}
+    \end{gather*}
+    This requires finite fourth moment, and the sample analogue is extremely unstable (huge sampling error) if the true distribution actually has fat tails. The kurtosis of the Gaussian distribution is 3. A distribution is called \textit{leptokurtic} if its kurtosis is above 3. 
+\end{itemize}
+\section{Some common measures of ``risk'' for a portfolio of assets}
+A ``portfolio of assets'' could be anything at this point: SP500 + cash; hundreds of stocks; thousands of loans etc... No matter how many assets in the portfolio, the \textit{portfolio} returns are univariate: 
+\begin{enumerate}
+    \item Standard deviation
+    \item Mean absolute deviation (md or mad)
+    \item VaR (value-at-risk)
+    \item ES (expected short-fall), also called cVaR or coVaR (conditional value-at-risk)
+    \item Drawdown
+    \item Stress test (or ``scenarios''). (Not covered in this class)
+\end{enumerate}
+\subsection{Variance, semi-deviation, mean absolute deviation}
+\begin{itemize}
+    \item The variance (and hence standard deviation) comes from the Markowitz's approach, and is also commonly used to define position size. Working with returns, the sd is
+    \begin{gather*}
+        \sigma = \left(E(R - \mu)^2\right)^{1 / 2}
+    \end{gather*}
+    \item Observation: this is typically computed on returns, but, in a dynamic context, log returns would be more appropriate (more on this later). The two measures are similar if returns are not too large, and very different were ruin is possible (if $R = -0.1, \log(1 + R) = -0.105 \text{ if } R = -1, \log(1 + R) = -\infty) $
+    \item The variance penalizes squares deviations (e.g. square losses). This is not necessarily a compelling criterion. An alternative is to penalize the \textit{mean absolute deviation}
+    \begin{gather*}
+        E|R - \mu|, \text{ with sample analogue }1/n\sum|y_t - \hat{\mu} |
+    \end{gather*}
+    which is more intuitive, arguably closer to an average investor's loss function, and much more efficient for fat-tailed distributions
+\end{itemize}
+\newpage 
+\subsection{VaR (value-at-risk)}
+\begin{itemize}
+    \item ``Probably the most widely used risk measure in financial institutions''
+    \item Definition: The loss that is not exceeded with a given probability. \textit{Quantile} of the loss distribution. 
+    \item Example of regulatory use: ``the VaR at the 99\% confidence level must be lower than 20\%''. Translation: the probability if losing more than 20\% must not be higher than 1\%. 
+    \item In market-risk management (e.g. brokers), typical values are 0.95 and 0.99 defined over one to ten days. In credit-risk managements (banks) the horizon is typically one year and typical confidence levels range from 0.95 to 0.999
+    \item Notice that no matter how many assets we own in a portfolio, the portfolio loss (or return) has a univariate distribution (altough we may not know what it is!) on which a single VaR can be defined. 
+\end{itemize}
+\subsubsection{Some observations on VaR}
+\begin{itemize}
+    \item VaR at very high confidence levels (e.g. once every ten years on average) cannot be \textbf{estimated} with precision, although \textbf{assuming} a distribution will of course give us a number. The statistical argument will take several forms, but a first intuition is straightforward: events happening once a month on average (95\% confidence on daily data) can be estimated much more precisely than events happening every twenty years (95\% confidence on yearly data)
+    \item ``The risk-management horizon $\Delta t $ should reflect the time period over which a financial institution is committed to hold its portfolio.''
+\end{itemize}
+\begin{center}
+    \includegraphics[width=0.6\textwidth]{image.png}
+\end{center}
+\subsubsection{Expected shortfall (or coVaR)}
+\begin{itemize}
+    \item Given a confidence level $\alpha $, VaR is the corresponding quantile of the loss distribution (the loss at confidence level $\alpha $), while ES (or coVaR) is the expected loss that is incurred in the event that VaR is met or exceeded: $E(L|L\ge\text{VaR}_\alpha)$
+    \item Embrecht et al. argue that ES is a more relevant and better measure of risk than VaR. Unfortunately, ES is even harder to estimate accurately than VaR (for a given $\alpha $). 
+    \item For some distributions (Gaussian, student-t), VaR and ES can be computed analytically. For others, numerical integration or simulation methods are required. Unless lighting speed is required, simulations are easy and work fine. 
+\end{itemize}
+\newpage 
+\subsubsection{Drawdown risk (portfolio management)}
+\begin{itemize}
+    \item Define $V_t $ as the value of the portfolio at time $t $ and $\max(V_{1:t}) $ as the highest value of the portfolio attained from its inception at time 1 to the current time $t $. The drawdown at time $t $ is defined as 
+    \begin{gather*}
+        D_t \equiv\min\left(0, \frac{V_t - \max(V_{1:t})}{\max(V_{1:t})}\right)
+    \end{gather*}
+    \item Traders in particular are keenly focused on drawdown risk 
+    \item For traders/funds/hedge funds, in practice the most relevant drawdown may be in relation to some benchmark (e.g. SPY), what is called \textit{benchmark risk}
+\end{itemize}
+
+
+
+\end{document}

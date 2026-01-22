@@ -1,0 +1,66 @@
+\documentclass[10pt]{article}
+
+\usepackage{parskip}
+\usepackage[margin=1in]{geometry} 
+\usepackage{amsmath,amsthm,amssymb, graphicx, multicol, array}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{float}
+\usepackage{href-ul}
+ 
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+ 
+\newenvironment{problem}[2][Problem]{\begin{trivlist}
+\item[\hskip \labelsep {\bfseries #1}\hskip \labelsep {\bfseries #2.}]}{\end{trivlist}}
+
+\begin{document}
+ 
+\title{Assignment 1}
+\author{Jakob Sverre Alexandersen\\
+GRA6551 Quantitative Risk and Asset Management}
+\maketitle
+
+\begin{enumerate}
+    \item Reproduce the following image (for the Gaussian only): 
+    \begin{center}
+        \includegraphics[width=0.8\textwidth]{image.png}
+    \end{center}
+    \item Confirm in a simulation that the process $\epsilon_t = u_tu_{t - 1}^2 $ (with $u_t $ i.i.d. Gaussian, $u_t \sim N(0, 0.1^2) $) is white noise. Compute its kurtosis. Plot 1000 observations of $u_t $ and $\epsilon_t $ (in two different windows). Draw 100,000 realizations of $\epsilon_t $, then compute the autocorrelation function (first 10 lags) of $\epsilon_t $, of $\epsilon_t^2 $ and of $|\epsilon_t|$
+    \item Generate 100,000 data points from an $N(0, 1) $. Confirm that skew = 0 and kurtosis = 3 (approx. of course). Then add 10,000 data points drawn form a $N(0, 2)$. Plot the histogram of the 110,000 observations and compute skew and kurtosis. Then add further 2,000 data points drawn from a $N(-4, 4) $. Plot the histogram of the 112,000 observations and compute skew and kurtosis. 
+    \item Let $r_t \sim N(0, 0.10^2) $. Compute VaR at 0.95, 0.975, 0.99, 0.995, 0.999 (remember it's for a loss), both analytically and by simulations. Then compute ES (expected shortfall) at the same confidence levels, by simulation. Notice how ES/VAR $\to 1 $ as the confidence level $\to 1 $. This is a property of the Gaussian distributino, NOT a general property
+\end{enumerate}
+\newpage 
+\begin{enumerate}
+    \item Repro:
+    \begin{center}
+        \includegraphics[width=0.8\textwidth]{image2.png}
+    \end{center}
+    \item If a process is white noise, it fulfills these three requirements: 
+    \begin{itemize}
+        \item $\mathbb{E}[\epsilon_t] = 0$
+        \item $\text{var}(\epsilon_t) = \text{constant}$
+        \item $\text{cov}(\epsilon_t, \epsilon_s) = 0\quad\text{ for }t\neq 0 $
+    \end{itemize}
+    as it turns out, it does! $\mathbb{E}[\epsilon_t] \approx 0$, the variance is constant for all $t $, and the ACF outputs tell us that the covariance is close to zero. 
+    
+    Kurtosis is $\approx 32 $
+    \begin{center}
+        \includegraphics[width=1\textwidth]{image3.png}
+    \end{center}
+    \newpage 
+    \begin{center}
+        \includegraphics[width=1\textwidth]{image4.png}
+    \end{center}
+    \item Skew and kurtosis appear to be (approximately) 0 and 3, respectively. 
+    \begin{center}
+        \includegraphics[width=0.8\textwidth]{image5.png}
+    \end{center}
+    With 110k observations, skew and kurtosis are -0.0258 and 4.553
+\end{enumerate}
+
+
+% \tableofcontents
+
+
+\end{document}
