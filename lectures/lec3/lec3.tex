@@ -1,0 +1,173 @@
+\documentclass[10pt]{article}
+
+\usepackage{parskip}
+\usepackage[margin=1in]{geometry} 
+\usepackage{amsmath,amsthm,amssymb, graphicx, multicol, array}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{float}
+\usepackage{href-ul}
+ 
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+ 
+\newenvironment{problem}[2][Problem]{\begin{trivlist}
+\item[\hskip \labelsep {\bfseries #1}\hskip \labelsep {\bfseries #2.}]}{\end{trivlist}}
+
+\begin{document}
+ 
+\title{Applications of log-normal}
+\author{Jakob Sverre Alexandersen\\
+GRA6551 Quantitative Risk and Asset Management\\
+Lecture 3}
+\maketitle
+
+\tableofcontents
+\newpage
+
+\section{Cumulative returns from low and high volatility assets, and over a short and longer horizon}
+\textit{Higher volatility and longer horizons work similarly to produce more right skewed distributions of final wealth, if we assume Gaussian log returns or that a CLT holds}
+
+Recall that wealth in dynamic, multi-period investing is determined by the product
+\begin{gather*}
+    \frac{V_t}{V_0} = (1 + R_1)\times (1 + R_t)\\
+    R_t = \frac{V_t}{V_{t - 1}} - 1
+\end{gather*}
+so we have 
+\begin{gather*}
+    \log\left(\frac{V_T}{V_0}\right) = \sum_{t = 1}^{T}\log(1 + R_t) = \sum_{t = 1}^{T}r_t
+\end{gather*}
+We are ssuming log returns on a portfolio $r $ to be i.i.d. $N(\mu, \sigma^2) $, a common assumption in finance. Log returns in reality are certainly not Gaussian, but IF a CLT applies, we expect average log returns over $T $ periods to be approximately Gaussian (if $T $ is sufficiently large):
+\begin{gather*}
+    \sum_{t = 1}^{T}r_t\overset{a}{\sim}N(\mu T, T\sigma^2)
+\end{gather*}
+where $r = \log(1 + R) $
+
+Therefore, if a CLT applies, final (i.e. after $T $ periods) wealth is approximately log-normal 
+\begin{gather*}
+    V_T\overset{a}{\sim}V_0\times LN(\mu T, T\sigma^2)
+\end{gather*}
+Notice that i) increasing the one-period variance of the portfolio (riskier assets, more leverage...) and the passage of time have the same effect on the \textit{variance} of final wealth, and that ii) increasing the variance of a log-normal distribution makes it more right-skewed.
+
+\subsection{Log normal distributions with equal means}
+Recall that $\mathbb{E}[R]\approx\exp\left(\mu + 0.5\sigma^2\right) - 1 $, exactly for a log-normal, and therefore, for a given $\mu, \mathbb{E}[R]$ is growing in $\sigma^2 $. If we want $\mathbb{E}[R] $ to be approximately independent of $\sigma^2 $, then we can redefine the mean as $\mathbb{E}[R] = \mu - 0.5\sigma^2 $, so that $\mathbb{E}[R] = \exp(\mu) - 1 $.
+
+The empirical evidence suggests that setting $\mathbb{E}[R] $ independent of $\sigma^2 $ is often a reasonable approximation within an asset class.
+\subsection{Some implications and examples}
+Wealth produced by a higher volatility portfolio (because of leverage or because invested in high-volatility assets) is more right-skewed. If we are looking at a single asset, and we are 100\% incested in that asset, then final wealth/initial wealth = final price/initial price (with no dividends, no fees, taxes etc), so we can look at prices as an example. 
+
+Let's look at the market-implied distribution one month ahead of a moderate volatility asset (TLT) and an extreme volatility asset (GME and RIOT blockchain).
+
+Merket-implied distribution are derived from option prices. They appear as histograms in these plots because only a finite number of strike prices is traded. 
+\newpage 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{image.png}
+    \caption{TLT distribution is moderately left-skewed. Implied volatility is low. Gaussian approximation not too bad.}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{image2.png}
+    \caption{RIOT blockchain distribution is strongly right skewed and implied volatility is very high}
+\end{figure}
+\newpage 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{image3.png}
+    \caption{GME distribution is ridiculously right skewed and implied volatility is ridiculously high (considering this is just one month ahead)}
+\end{figure}
+\textbf{Some implications of these plots}
+
+Note: the plots reflect option prices and therefore $\mathbb{E}[R] = 0 $, implying $\mathbb{E}[P_T] = P_0 $. Some of these conclusions can change if we have different forecasts for $\mathbb{E}[P_T] $
+\begin{itemize}
+    \item A high-volatility asset can produce large wealth very rapidly 
+    \item However, the most likely outcome is that we lose money 
+    \item If we have many independent high-volatility assets, the same is true: most will lost money, some will produce great wealth
+\end{itemize}
+\subsection{Implications for definite contributions pensions}
+Because the variance grows linearly with the forecast horizon (assuming i.i.d. returns, which need not hold), 
+\begin{gather*}
+    V_T\overset{s}{\sim}V_0\times LN(\mu T, T\sigma^2)
+\end{gather*}
+even if you invest in a reasonably low-risk portfolio, the distribution of your wealth two-three decades ahead always has a large variance and is very right-skewed. Retirement planners focus on point forecasts, but the full distribution tells a very different story
+\newpage 
+\section{The volatility drag}
+In a multi-period context, final wealth is determined by average log returns, not by average returns
+\begin{gather*}
+    \log\left(\frac{V_T}{V_0}\right) = \sum_{t = 1}^{T}\log(1 + R_t) = \sum_{t = 1}^{T}r_t
+\end{gather*}
+therefore, setting $V_0 = 1 $, and $\bar{r}_{1, T} = \frac{1}{T}\sum_{t = 1}^{T}r_t,  \bar{R}_{1, T} = \frac{1}{T}\sum_{t = 1}^{T}R_t$
+\begin{gather*}
+    V_T = \exp(T\times \bar{r}_{1, T})\neq (1 + \bar{R}_{1, t})^T
+\end{gather*}
+For given average returns, average log-returns are decreasing in $\sigma^2 $ (the volatility drag)
+
+We have $\bar{R}\approx\exp(\mu)\exp(0.5\sigma^2) - 1 $ and therefore, for given $\bar{R} $, 
+\begin{gather*}
+    \bar{r}\approx\log(1 + \bar{R}) - 0.5\sigma^2\approx\bar{R} - 0.5\sigma^2
+\end{gather*}
+Most investors don't really understand or appreciate the volatility drag. Make sure you do 
+\section{Leverage}
+\begin{itemize}
+    \item One of the most important notions you will learn in this course is the importance of position sizing in a portfolio
+    \item Leverage amounts to borrowing money that you then invest in one or more assets. We assume that leverage is constant (a constant fraction of wealth). For our purposes, we assume that constnat leverage multiplies the return from our portfolio (here assumed just one asset) by a factor $I $, where $I = 1 $ is the standard case of being fully invested 
+    \item \begin{gather*}
+        R_I = I\times R
+    \end{gather*}
+    Notice that the definition applied to $R $, not $r $.
+    \item Leverage multiplies the mean and variance of returns (expected and in-sample)
+    \begin{gather*}
+        \mathbb{E}[R_I] = I\times \mathbb{E}[R]\\
+        \text{var}(R_I) = I^2\times \text{var}(R)\approx I^2\sigma^2
+    \end{gather*}
+    \item Leverage has an ambiguous effect on log-returns. Recall that 
+    \begin{gather*}
+        \bar{r}\approx\log(1 + \bar{R}) - 0.5\sigma^2
+    \end{gather*}
+    and hence, adding leverage
+    \begin{gather*}
+        \bar{r}_I\approx\log(1 + I\bar{R})  - 0.5I^2\sigma^2
+    \end{gather*}
+    If $I > 1 $, the first term increases (assuming $\bar{R} > 0 $), but the second also increases 
+    \item Varying leverage affects returns linearly, but log-returns non-linearly
+\end{itemize}
+\newpage 
+\subsection{Why correct sizing and leverage are so important}
+High leverage may result in you losing money on an asset whose price goes up! 
+
+Reducing exposure $(I < 1 )$ may result in you making money on an asset whose price goes down!
+
+These statements apply in a repeated investment context. They are clearly not true in a one-period setting 
+\begin{itemize}
+    \item Final wealth is determined by average log returns, not average returns 
+    \item Varying leverage returns linearly, but log-returns non-linearly
+\end{itemize}
+\section{Shorting}
+For our purposes, we assume that shorting means that, in any given period $R_S = -R $ (abstracting from fees etc). Leverage and shorting can be combined, so $R_{S, I} = -IR $. In a one-period setup, $R_S = -R $. For example, if $R = -0.10 $, then we have made 10\%. In a multi-period setup things are different. We assume that we rebalance the number of shares (or contracts) in each period so that $R_S = -R $. 
+
+When we are long $I = 1 V_T / V_0 = P_T / P_0$ always, regardless of the path $\{P_1, …, P_T\} $. This is not true of shorting in general: if we rebalance the number of shares shorted so that $I = -1 $, then $V_T / V_0 $ depends on the path $\{P_1, …, P_T\} $. With large $T $ we have: 
+\begin{enumerate}
+    \item $V_T / V_0 = P_0 / P_T $ if $\sigma = 0 $
+    \item If $\sigma > 0 $, final wealth decreases in $\sigma $
+\end{enumerate}
+Example: if $\sigma > 0 \text{ and } P_T = P_0, I = 1 $ makes no money, but the short at $I = -1 $ loses money!
+
+To see that: $P_T = P_0 $ implies $\bar{r} = 0 \text{ and }\bar{r} = 0 \text{ implies }\bar{R}\approx0.5\sigma^2 > 0 $. Then in this example, $\bar{r}_S\approx-\bar{R} - 0.5\sigma^2\approx - \sigma^2 $
+
+More generally:
+\begin{gather*}
+    \bar{r}_S\approx - \bar{R} - \sigma^2
+\end{gather*}
+from which we see that shorting has twice the volatility drag of a long position
+
+Shorting can result in losses even if the asset being shorted drops in price (with the event more likely if the asset is volatile and/or leverage is used)
+
+\section{Key take-aways}
+\begin{enumerate}
+    \item Higher volatility and longer horizons work similarly to produce more right skewed distributions of final wealth (assuming i.i.d. Gaussian log returns or that a CLT holds)
+    \item Final wealth is determined by (average) log returns, not by returns 
+    \item Sizing and leverage can lead to counter-intuitive results in a dynamic, multi-period context: high leverage may result in you losing money on an asset whose price goes up, reducing exposure $(I < 1) $ may result in you making money in an asset whose price goes down, and shorting an asset whose price drops can still lose you money. 
+\end{enumerate}
+
+\end{document}

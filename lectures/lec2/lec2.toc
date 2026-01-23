@@ -1,0 +1,11 @@
+\contentsline {section}{\numberline {1}Risk Normal}{2}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Example of non-linear exposure generating thick tails}{2}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Why is the Gaussian distribution ``normal''?}{2}{subsection.1.2}%
+\contentsline {section}{\numberline {2}The simplest CLT}{2}{section.2}%
+\contentsline {section}{\numberline {3}Convergence to CLT example}{3}{section.3}%
+\contentsline {section}{\numberline {4}Risk and long-horizon forecasts (IMPORTANT)}{4}{section.4}%
+\contentsline {section}{\numberline {5}Dependence and multiplicative processes}{4}{section.5}%
+\contentsline {subsection}{\numberline {5.1}Multiplicative processes and convergence to the log-normal distribution}{5}{subsection.5.1}%
+\contentsline {section}{\numberline {6}The log-normal distribution}{5}{section.6}%
+\contentsline {subsection}{\numberline {6.1}Some important properties of the log-normal distribution}{5}{subsection.6.1}%
+\contentsline {section}{\numberline {7}Some comments on log-normality and power-law distributions}{6}{section.7}%

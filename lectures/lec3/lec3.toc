@@ -1,0 +1,9 @@
+\contentsline {section}{\numberline {1}Cumulative returns from low and high volatility assets, and over a short and longer horizon}{2}{section.1}%
+\contentsline {subsection}{\numberline {1.1}Log normal distributions with equal means}{2}{subsection.1.1}%
+\contentsline {subsection}{\numberline {1.2}Some implications and examples}{2}{subsection.1.2}%
+\contentsline {subsection}{\numberline {1.3}Implications for definite contributions pensions}{4}{subsection.1.3}%
+\contentsline {section}{\numberline {2}The volatility drag}{5}{section.2}%
+\contentsline {section}{\numberline {3}Leverage}{5}{section.3}%
+\contentsline {subsection}{\numberline {3.1}Why correct sizing and leverage are so important}{6}{subsection.3.1}%
+\contentsline {section}{\numberline {4}Shorting}{6}{section.4}%
+\contentsline {section}{\numberline {5}Key take-aways}{6}{section.5}%

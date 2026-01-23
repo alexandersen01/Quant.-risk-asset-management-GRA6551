@@ -25,6 +25,134 @@ Lecture 2}
 \tableofcontents
 \newpage
 
+\section{Risk Normal}
+\begin{itemize}
+    \item In a modelling context, a risk-factor is any variable that has (in the model) an impact on P\&L. It can be anything from the price of an asset, to GDP growth, to a more abstract model-derived factor. 
+    \item Let $z_t $ be a risk-factor and $V_t = f(z_t) $ the portfolio value, with the function $f(\cdot) $ denoting our ``exposure'' to this risk factor 
+    \item Risk measures (VaR etc) are on $V_t = f(z_t) $, the whole portfolio value, NOT on $z_t $ alone. Forgetting this is a common mistake. A closely related common mistake is to assume that $f(z_t) $ is linear, while in reality it is not 
+    \item Risk is increased when $z_t $ is thick-tailed and/or $f(\cdot) $ is highly non-linear (concave for $R $, convex for $ L $)
+    \item Unless our exposure is highly non-linear, ``risk'' (of a very bad outcome) is typically modest if the risk factors are normally distributed. 
+\end{itemize}
+\subsection{Example of non-linear exposure generating thick tails}
+\begin{gather*}
+    z\sim N(0, 1)\\
+    y = \beta_0 + \beta_1z + \beta_2z^2\times I\quad(z < 0)
+\end{gather*}
+Let $z $ be a proxy for a risk factor like commercial property prices or GDP and $y $ be the returns on a portfolio of loans. With $\beta_0, \beta_1 > 0, \beta_2 < 0 $, we claim that we have a very stylized model of the profits of a typical bank. 
 
+if $\beta_2 $ is sufficiently large, we can generate moderately thich tails even if $ z $ is Gaussian
+\subsection{Why is the Gaussian distribution ``normal''?}
+\begin{itemize}
+    \item The Gaussian distribution has lots of attractive properties, both analytical and computational
+    \item Particularly useful for analytical results. 
+    \item Analytically, the sum of independent normals is still normal. e.g., if $y_1\sim N(\mu_1, \sigma_1^2), y_2\sim N(\mu_2, \sigma_2^2)$, then $y_1 + y_2\sim N(\mu_1 + \mu_2, \sigma_1^2 + \sigma_2^2) $. This stability of the nornal is not unique but is not a general propery of distributions
+    \item There are theoretical reasons to expect convergence to a normal distribution in many cases (CLT)
+\end{itemize}
+\section{The simplest CLT}
+\begin{itemize}
+    \item Many versions and extensions, but in its simplest form, the CLT states that the sum (or, equivalently, the sample mean) of i.i.d. variables with finite variance converges to a normally distributed rv as the sample size grows
+    \item In math notation, if $y_i $ is i.i.d. with any covariance stationary distribution, having mean $\mu $ and variance $\sigma^2 <  \infty$, then $\sum_{i = 1}^{n}n\bar{y}\overset{a}{\sim}N(n\mu, n\sigma^2) $, with the approximation becoming more and more accurate as $n $ grows
+    \item In other words, a) sums of normal rv are also normal, b) sums of non-normal rv are not normal rv (and may not have a closed-form distribution), but c) sums of sufficiently many non-normal rv are approximately normal
+    \item how fast this convergence happens (the so-called rate of convergence) depends, on i) how far from normal, and ii) how far from i.i.d. the individual rvs are 
+\end{itemize}
+\newpage 
+in terms of the sample mean 
+\begin{gather*}
+    n\bar{y}\overset{a}{\sim}N(n\mu, n\sigma^2) \Rightarrow \bar{y}\overset{a}{\sim}N(\mu, \sigma^2 / n)
+\end{gather*}
+\section{Convergence to CLT example}
+Consider again the non-linear process from Ass. 1 
+\begin{gather*}
+    r_t = u_tu_{t - 1}^2\\
+    u_t\sim N(0, 1)
+\end{gather*}
+which has a very, very thick-tailed distribution. Think of $r_t $ as daily log-returns. Let's plot the cumulative log returns at various frequencies, say 5, 21, 63 for weekly, monthly and quarterly. The distribution of quarterly log-returns are nearly indistinguishable from Gaussian. The CLT works farly quickly for i.i.d. rv with finite variance (Note: $ r_t $ is not i.i.d. here but the memory is only one period, so it's nearly i.i.d.)
 
+\begin{center}
+    \includegraphics[width=0.8\textwidth]{image.png}
+\end{center}
+\newpage
+\section{Risk and long-horizon forecasts (IMPORTANT)}
+\begin{itemize}
+    \item In lesson 1 we have seen various formal, quantitative measures of risk. 
+    \item Risk in this sense often arises from misrepresenting the tail of the distribution. This is because the VaR and (even more) ES are typically affected far more by the behavior of the distribution in the tail than by the mean if the distribution
+    \item however, in investments with a very long (commitment) horizon, errors about the mean of the distribution can cause even variables with a Gaussian distribution to look like outliers for a forecaster using the wrong mean. 
+    \item let's say that the forecaster believes that $n $-period cumulative log-returns follow
+    \begin{gather*}
+        n\bar{r}\overset{a}{\sim}N(n\mu^F, n\sigma^2)
+    \end{gather*}
+    where $\mu^F $ is the forecast mean. We assume that the forecast variance is correct, but the forecast mean may not be. If we roughly calibrate this to monthly log returns ($ n = 1 $ is a month) of a pension fund (mix of stocks and bonds), $\sigma \approx 0.12 / \sqrt{12}\approx0.035$
+    \item the average forecast of US pension funds for their nominal log returns currently is around 7 - 8 \% yearly, or $\mu^F \approx 0.08 / 12$, which is rougly the historical mean for a mix of the SP500 and bonds 
+    \item the avg forecast of several qualified asset managers for the same portfolio sets $\mu^F \approx 0 $
+    \item at short horizons (say a quarter) has a small impact on VaR and ESS. But ten years out, pension funds project 
+    \begin{gather*}
+        120\bar{r}\overset{a}{\sim}N(80, 0.38^2)
+    \end{gather*}
+    which would make a realized value $\bar{r} = 0 $ fall in the last 2\% of forecast distribution 
+    \item in the opinion of several experts, the pension system of the average OECD is greatly underfunded even assuming $\bar{r} = 8\% $, by some estimates by an amount twice as large as the average gov't debt of OECD countries 
+    \item if $\bar{r} = 0 $ is assumed instead, the underfunding becomes much larger 
+    \item other examples include investments in projects with a long life (building oil platforms, buying a ship...)
+\end{itemize}
+\section{Dependence and multiplicative processes}
+\begin{itemize}
+    \item the Gaussian is common but far from the norm in either nature or society
+    \item one important cause of non-Gaussianity that we have seen is a non-linear exposure (common in finance) so $f(z) $ is not Gaussian even if $z $ is 
+    \item on top of that, the CLT can fail if: a) the rv being summed have infinite variance, b) instead of i.i.d. rv, we have very strong dependence
+    \item dependence can either slow down or completely break the CLT convergence 
+    \item the most obvious way to break independence for our purposes is the multiplicative process: if instead of a sum of rv $\sum_{i = 1}^{n}y_i $ we have a product of rv $\prod_{i = 1}^{n}y_i $, the CLT does not hold 
+    \item in finance, this arises naturally as the value of a portfolio being the product of past returns 
+    \begin{gather*}
+        \frac{V_t}{V_0} = (1 + R_1)\times (1 + R_t)\\
+        R_t = \frac{V_t}{V_{t - 1}} - 1
+    \end{gather*}
+\end{itemize}
+\newpage 
+\subsection{Multiplicative processes and convergence to the log-normal distribution}
+\begin{itemize}
+    \item The product $\prod_{i = 1}^{n}y_i $ is not expected to converge to a Gaussian, but its logs are in many cases. Notice that 
+    \begin{gather*}
+        \log\left(\prod_{i = 1}^{n}y_u\right) = \sum_{i = 1}^{n}\log(y_i)
+    \end{gather*}
+    so under the assumption that $\log(y_i) $ are i.i.d. with finite variance, the CLT implies that 
+    \begin{gather*}
+        \sum_{i = 1}^{n}\log(y_i)\sim N(n\mu, n\sigma^2)
+    \end{gather*}
+    where $ \mu $ and $\sigma^2 $ are the mean and variance of $\log(y_i) $
+    \item if $\sum_{i = 1}^{n}\log(y_i) $ converges to a normal distribution, then 
+    \begin{gather*}
+        \prod_{i = 1}^{n}y_i = \exp\left(\sum_{i = 1}^{n}\log(y_i)\right)
+    \end{gather*}
+    converges to a log-normal distribution
+\end{itemize}
+\section{The log-normal distribution}
+\begin{itemize}
+    \item the log-normal distribution arises by taking the exponent of a normal rv: if $y \sim N(\mu, \sigma^2)$, then $\exp(y)\sim LN(\mu, \sigma^2) $. Conversely, if $Y\sim LN(\mu, \sigma^2)$, then $\log(Y)\sim N(\mu, \sigma^2) $
+    \item the pdf is easily obtained recalling that 
+    \begin{gather*}
+        p(Y) = p(y)\left(\frac{\partial Y}{\partial y}\right)^{-1}
+    \end{gather*}
+    where here $Y = \exp(y)$, and $y\sim N(\mu, \sigma^2) $. Since $\frac{\partial Y}{\partial y} = \frac{\partial \exp(y)}{\partial y} = \exp(y) = Y $,
+    \begin{gather*}
+        p(Y) = \frac{1}{Y}\frac{1}{\sqrt{2\pi\sigma^2}}e^{-\frac{1}{2\sigma^2}(y - \mu)^2}
+    \end{gather*}
+    \item MLE. we could write the likelihood for the log-normal density, but it's easier to estimate the mean and variance for $y = \log(Y) $, for which we have the standard analytical formulas (use the sample mean and variance)
+\end{itemize}
+\subsection{Some important properties of the log-normal distribution}
+\begin{enumerate}
+    \item $\mathbb{E}[Y] = \exp(\mu + 0.5\sigma^2)$. Application: expected returns are higher than expected log-returns. We will return to this several times (e.g. Kelly criterion)
+    \item For small $\sigma $, the log-normal becomes approximately normal. With larger $\sigma $, the distribution is increasingly right skewed and leptokurtic (kurtosis $> 3 $)
+\end{enumerate}
+An implication of point (1), consider the return sequence $\{-0.1, -0.2, 0.2\}$. The in-sample average return is zero, the average log-return is $-1.27\% $. If the inital portfolio wealth is $V_0 $, the final wealth is $0.95V_0 $. By the same token, funds can (and do!) report positive average returns yet deliver $V_T < V_0 $. A related implication of this is that, for given expected returns $\mathbb{E}[R] $, the final wealth decreases in the volatility of those returns, what some practitioners call the volatility drag. This is important to remember since a large number of both private sector reports and academic studies focus on $R $ rather than $\log(1 + R) $. 
+\newpage 
+\section{Some comments on log-normality and power-law distributions}
+Multiplicative processes with high variance generate very thick tails. If we remove the i.i.d. assumption sufficiently to break the CLT for $\log(Y) $, we can get: 
+\begin{itemize}
+    \item thinner tail than the log-normal if expected growth is negatively affected by size (e.g. life-expectancy for a person, anything with decreasing returns to scale past some threshold)
+    \item thicker tail than the log-normal if expected growth is positively affected by size (network effects, positive feedbacks, winner-take-all effects, anything with increasing returns to scale that is, if $\mathbb{E}[r] $ is a positive function of $V $)
+    \item there is a large and very interesting body of knowledge on distributions (power-law type distributions like the Pareto distribution) for which the CLT does not work in any form 
+    \item Extreme value theory is a popular way of thinking about the tail of portfolio losses as possibly having power-law type distributions, for which the CLT does not work on any aggregation
+    \item we will take a different approach. To understand and model financial returns, we will mostly work with distributions and models that slow down the CLT rather than break it. These are easier to work with and can be made to be nearly indistinguishable from genuinely power-law distributions for practical purposes
+\end{itemize}
+
+do Ass. 2
 \end{document}

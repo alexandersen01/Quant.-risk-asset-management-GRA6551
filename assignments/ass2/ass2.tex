@@ -1,0 +1,77 @@
+\documentclass[10pt]{article}
+
+\usepackage{parskip}
+\usepackage[margin=1in]{geometry} 
+\usepackage{amsmath,amsthm,amssymb, graphicx, multicol, array}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{float}
+\usepackage{href-ul}
+ 
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+ 
+\newenvironment{problem}[2][Problem]{\begin{trivlist}
+\item[\hskip \labelsep {\bfseries #1}\hskip \labelsep {\bfseries #2.}]}{\end{trivlist}}
+
+\begin{document}
+ 
+\title{Assignment 2}
+\author{Jakob Sverre Alexandersen\\
+GRA6551 Quantitative Risk and Asset Management}
+\maketitle
+
+\begin{enumerate}
+    \item Reproduce the following graph (CLT at different frequencies)
+    \begin{center}
+        \includegraphics[width=0.8\textwidth]{image.png}
+    \end{center}
+    here we go: 
+    \begin{center}
+        \includegraphics[width=0.8\textwidth]{image3.png}
+    \end{center}
+    \newpage
+    \item Reproduce the following graph. Confirm that $\mathbb{E}[y] \approx 1.0, \text{ std}(y)\approx 2.62, \text{ mad}(y)\approx 1.69 $
+    \begin{gather*}
+        z\sim N(0, 1)\\
+        y = \beta_0 + \beta_1z + \beta_2z^2 \times I (z < 0)\\
+        \beta_0 = 2\quad\beta_1 = 0.5\quad\beta_2 = -2\quad \mathbb{E}(y) \approx 1\quad\text{std}(y) \approx 2.62\quad\text{mad}(y)\approx 1.69 
+    \end{gather*}
+    \begin{center}
+        \includegraphics[width=0.8\textwidth]{image2.png}
+    \end{center}
+    okay look: 
+    \begin{center}
+        \includegraphics[width=0.8\textwidth]{image4.png}
+    \end{center}
+
+    \item For the same process, compute (numerically) the VaR and ES at a confidence level of 0.98 (Note: the plot gives returns rather than losses, so we really mean 0.02, but this is the standard expression)
+
+    VaR = -7.33 and ES = -11.05
+    \item MODEL ERROR: Now assume that instead of using the right model (with the right coefficients), we estimate a linear model (on a large dataset sumulated from the correct model)
+    \begin{gather*}
+        z_i\sim N(0, 1)\\
+        y_i = \delta_0 + \delta_1z_i + \epsilon_i
+    \end{gather*}
+    and use this model to compute the VaR and ES at a confidence level of 0.98
+
+    \begin{center}
+        \begin{tabular}{|c|c|}
+            \hline 
+            Fitted linear model & y = 1.0000 + 2.1096z\\\hline 
+            residual std & 1.57649958463049\\\hline 
+            & \\\hline 
+            \textbf{Misspecified Linear Model:} & \\\hline 
+            VaR (98\%)& -4.3826\\\hline
+            ES (98\%)&  -5.3602\\\hline 
+            & \\\hline 
+            \textbf{True Model:} &  \\\hline
+            VaR (98\%) &  -7.5499 \\\hline
+            ES (98\%) &   -11.2183 \\\hline
+        \end{tabular}
+    \end{center}
+
+\end{enumerate}
+
+
+\end{document}
