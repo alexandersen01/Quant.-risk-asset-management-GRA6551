@@ -1,0 +1,156 @@
+\documentclass[10pt]{article}
+
+\usepackage{parskip}
+\usepackage[margin=1in]{geometry} 
+\usepackage{amsmath,amsthm,amssymb, graphicx, multicol, array}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{href-ul}
+ 
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+ 
+\newenvironment{problem}[2][Problem]{\begin{trivlist}
+\item[\hskip \labelsep {\bfseries #1}\hskip \labelsep {\bfseries #2.}]}{\end{trivlist}}
+
+\begin{document}
+ 
+\title{Final 2025}
+\author{Jakob Sverre Alexandersen\\
+GRA6551 Quantitative Risk and Asset Management}
+\maketitle
+
+\tableofcontents
+\newpage
+\section{Question 1}
+Prove that the minimum variance portfolio cannot be equivalent to the mean-variance optimal portfolio if different assets do not have the same expected return (hint: a counter example should be sufficient to establish that the two are not equivalent)
+
+\textbf{Solution:} Assume the covariance matrix is $\Sigma = \sigma^2 I $ (i.e., all assets are uncorrelated and have the same variance $\sigma^2 $)
+
+The MVP minimizes $\vec{w}^\intercal \Sigma\vec{w} $ subject to $\mathbb{1}^\intercal \vec{w} = 1 $. With $\Sigma = \sigma^2 I $, portfolio variance is simply $\sigma^2\Sigma_iw_i^2 $. This is minimized by symmetry when all weights are equal: 
+\begin{gather*}
+    w_i^\text{MVP} = \frac{1}{N} \quad\forall i
+\end{gather*}
+This is the equal-weight portfolio. Notice it does not depend on expected returns at all 
+
+The mean-variance optimal portfolio maximizes the Sharpe ratio (or equivalently maximizes $\vec{w}^\intercal \vec{\mu} - \frac{\lambda}{2}\vec{w}^\intercal\Sigma\vec{w} $). With $\Sigma = \sigma^2 I $, the optimal weights are proportional to: 
+\begin{gather*}
+    w_i^\text{MV} = \frac{E(R_i)}{\sigma^2}
+\end{gather*}
+After normalizing so weights sum to 1: 
+\begin{gather*}
+    w_i^\text{MV} = \frac{E(R_i)}{\Sigma_jE(R_j)}
+\end{gather*}
+This portfolio tilts towards assets with higher expected returns.
+
+The MVP gives $w_i = 1/N $ for all assets. The mean-variance optimal gives $w_i = E(R_i) $. These are the same only if all $E(R_i) $ are equal. If different assets have different expected returns, the mean-variance optimal portfolio overweights the higher-return assets relative to the equal-weight MVP. 
+
+Concrete example (2 assets): Let $\sigma^2 = 1,\, E(R_1) = 0.05,\, E(R_2) = 0.1 $
+
+MVP: $w_1 = w_2 = 0.5 $
+
+MV-optimal: $w_1 = 5/15 = 1/3,\, w_2 = 10/15 = 2/3 $
+
+These are clearly different \qed 
+\newpage 
+\section{Question 2}
+Suppose that a risky asset has $P_T = P_0 \text{ after } T $ periods, where $P $ is the asset price. How is it possible for an allocation to this asset to produce strictly positive average log returns (and hence final wealth)? What range of values could this allocation take?
+
+Notes: it says right here that the price after $T $ periods is the same as the initial price. That entails 0 returns, and hence 0 log returns. 
+
+The average log return is given by 
+\begin{gather*}
+    \bar{r} \approx \bar{R} - 0.5\sigma^2
+\end{gather*}
+where $\bar{R} $ is average arithmetic return. Rearrange: 
+\begin{gather*}
+    \bar{R} = \bar{r} + 0.5\sigma^2
+\end{gather*}
+This entails that the arithmetic return is given by
+\begin{gather*}
+    \bar{R}\approx 0.5\sigma^2 
+\end{gather*}
+This is volatility drag working in reverse -- volatility creates a wedge between log and arithmetic returns. 
+
+We invest a fraction $l $ of our wealth in the risky asset, rebalancing each period to maintain that fraction. Then: 
+\begin{itemize}
+    \item Our portfolio's average arithmetic return: $\bar{R}_p = l\times \bar{R} = l\times 0.5\sigma^2 $
+    \item Our portfolio's variance: $\sigma^2_p = l^2\sigma^2 $
+    \item Thus, our average log return is $\bar{r}_p \approx \bar{R}_p - 0.5\sigma^2_p = l\times 0.5\sigma^2 - 0.5l^2\sigma^2 = 0.5\sigma^2\times l(1 - l)$
+    \item $\therefore$ it is strictly positive when $0 < l < 1 $
+\end{itemize}
+\newpage 
+\section{Question 3}
+i) Describe the two-stage approach to computing VaR and ES, first in general terms, and then with the specific choices we made in the course. 
+
+ii) What are some advantages to this approach?
+
+\textbf{Solution:} The core problem is that raw returns, $r_t $, are not i.i.d. -- they exhibit volatility clustering (calm periods followed by turbulent periods). Computing VaR/ES directly from the raw return distribution would give us an unconditional measure that ignores the current risk environment. 
+
+i) The two-stage approach splits the problem: 
+\begin{enumerate}
+    \item Model volatility: estimate a time-varying volatility $\tilde{\sigma}_t $, that captures how risky the market is RIGHT NOW 
+    \item Model the standardized returns: compute $z_t = r_t / \tilde{\sigma}_t $ and fit a distribution to these. The idea is that once we ``divide out'' the time-varying volatility, the residuals $z_t $ are approximately i.i.d.
+\end{enumerate}
+\textbf{With the specific choices made in this course}
+\begin{enumerate}
+    \item Stage 1: volatility: either the VIX (from SPY, available from options prices) or exponential smoothing of squared returns
+    \item Stage 2: distribution: fit a mixture of two student-t distributions to the standardized returns $z_t $. This captures both the fat tails and the skewness (a good state component with high mean/low variance and a bad state component with low mean/high variance)
+\end{enumerate}
+
+ii) Advantages: 
+\begin{itemize}
+    \item Robustness in the tails: for VaR/ES at low probabilities (deep in the tails), getting the shape of the distribution right matters enormously. A two-stage approach lets us focus on fitting the tail shape separately from the volatility dynamics. 
+    \item Simplicity and modularity: trying to jointly model volatility dynamics and the distribution in one shot is harder to get right. The two-stage approach lets us use simple, well-understood tools for each piece. 
+    \item We're able to transform the non-i.i.d. returns into approximately i.i.d. standardized returns, which are much easier to model with standard methods 
+\end{itemize}
+\textbf{Short version}: Stage 1: estimate time-varying volatility (VIX or exponential smoothing). Stage 2: fit a mixture of distributions (student-t) to the standardized residuals. Advantage: more robust tail estimates than a joint model, because getting the distribution shape right matters more than getting volatility exactly right for extreme quantiles. 
+\newpage 
+\section{Question 4}
+i) Derive the second-order approximation to the Kelly criterion for the single-asset case. ii) When is this approximation accurate?
+
+Setup: we have one risky asset with return $R $ and we invest a fraction $f $ of our wealth. We want to maximize expected log wealth growth: 
+\begin{gather*}
+    \max_f \mathbb{E}[\log(1 + fR)]
+\end{gather*}
+Step 1: Taylor expand. Take a second-order Taylor expansion of $\log(1 + fR) \text{ around } fR = 0 $ (i.e., around the point where $x_0 = 1 $ inside the log): 
+\begin{gather*}
+    \log(1 + fR) \approx fR - 0.5(fR)^2 = fR - 0.5f^2R^2
+\end{gather*}
+This uses: 
+\begin{itemize}
+    \item $\log(1) = 0 $
+    \item First derivative of $\log(x) \text{ at } x = 1 $ is 1
+    \item Second derivative at $x = 1 \text{ is } -1 $
+\end{itemize}
+Step 2: take expectations: 
+\begin{gather*}
+    \mathbb{E}[\log(1 + fR)] \approx f \mathbb{E}[R] - 0.5f^2 \mathbb{E}[R^2]\approx f\mu - 0.5f^2\sigma^2
+\end{gather*}
+where $\mu = \mathbb{E}[R] \text{ and }\sigma^2 = \text{var}(R) $ (using $\mathbb{E}[R^2] \approx \sigma^2 $ when $\mu $ is small relative to $\sigma $)
+
+Step 3: maximize wrt $f $: Take the derivative and set to zero: 
+\begin{gather*}
+    \frac{\partial}{\partial f} = \mu - f\sigma^2 = 0\\
+    f^* = \frac{\mu}{\sigma^2}
+\end{gather*}
+With a risk-free rate $R_f $, replace $\mu $ with the expected excess return: 
+\begin{gather*}
+    f^* = \frac{\mathbb{E}[R] - R_f}{\sigma^2}
+\end{gather*}
+
+The approximation is accurate when $fR $ is small, i.e., when the product of our allocation and the return is small enough that higher-order terms in the Taylor expansion are negligble. This means that returns are not too large in magnitude, the allocation $f $ is not too expreme (we're not using massive leverage) and $\mu $ is small relative to $\sigma^2 $
+\newpage 
+\section{Question 5}
+i) What is a factor model for returns? When is it used? Write down the main equations. ii) How can it be used to compute the VaR of a portfolio?
+
+\textbf{Solution}: The idea is that instead of modeling each asset's return independently, we assume that returns are driven by a small number of common factors plus asset-specific noise. 
+
+The main equation:
+\begin{gather*}
+    \vec{R}_t = \vec{\alpha} + \vec{B}\vec{f}_t + \epsilon
+\end{gather*}
+Where $\vec{R}_t $ is the return of asset $t $, $\vec{F}_ $ is the common factor (e.g., market return) $\vec{}
+\end{document}

@@ -1,0 +1,253 @@
+\documentclass[10pt]{article}
+
+\usepackage{parskip}
+\usepackage[margin=1in]{geometry} 
+\usepackage{amsmath,amsthm,amssymb, graphicx, multicol, array}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{href-ul}
+ 
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+ 
+\newenvironment{problem}[2][Problem]{\begin{trivlist}
+\item[\hskip \labelsep {\bfseries #1}\hskip \labelsep {\bfseries #2.}]}{\end{trivlist}}
+
+\begin{document}
+ 
+\title{Modeling Conditional Volatility}
+\author{Jakob Sverre Alexandersen\\
+GRA6551 Quantitative Risk and Asset Management\\
+Lecture 7}
+\maketitle
+
+\tableofcontents
+\newpage
+\section{Volatility Clustering}
+Recall: returns are not i.i.d.: high values of $|r| $ and $r^2 $ predict high values of $|r|\text{ and }r^2 $ and this relation has long memory. $\text{std}(r_t) $ is not constant and can to some extent be predicted. Correlogram of daily $|r_t| $ for SPY:
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{2026-02-19-08-47-14.png}
+\end{figure}
+\section{Measures of Volatility}
+\begin{itemize}
+    \item There are many different ways of measuring volatility 
+    \item \dots from $|r|\text{ and }r^2 $ at a daily frequency, or at much shorter intervals 
+    \item \dots from option prices (invert Black-Scholes to go from observable option prices to implied volatilies)
+    \item \dots from a model, such as the simplest GARCH(1, 1) model 
+    \begin{gather*}
+        r_t = c + \sigma_tz_t,\quad z_t\sim N(0, 1)\\
+        \sigma^2_t = \alpha_0 + \alpha_1r^2_{t - 1} + \beta_1\sigma^2_{t - 1}
+    \end{gather*}
+    or the simplest stochastic volatility model 
+    \begin{gather*}
+        r_t = c + \sigma_tz_t,\quad z_t\sim N(0, 1)\\
+        \log(\sigma^2_t) = \alpha_0 + \rho\log(\sigma^2_{t - 1}) + u_t,\quad u_t\sim N(0, \sigma^2_u)
+    \end{gather*}
+    \item For our purposes, understanding tiime-varying volatility is important because it implies time-varying risk measures like VaR and coVAR, and possibly time-varying weights allocated to different assets in the portfolio 
+\end{itemize}
+\newpage
+\section{Visualizing volatility: the VIX index}
+\begin{itemize}
+    \item The VIX is the most famous volatility index. It is built from  option prices on the SPY and can be thought of as an approximate market estimate of the \textit{annualized} volatility (std) of SPY returns in the next month: 
+    \begin{gather*}
+        \text{VIX}_t \approx\widehat{\text{std}}(p_{t + h} - p_t|\Omega_t)(1 + \alpha)
+    \end{gather*}
+    where $p $ is the log SPY, $\alpha > 0 $ is a risk premium, and $\widehat{\text{std}}(p_{t + h} - p_t|\Omega_t) $ is an estimate of the std based on the information set available at time $t $. 
+    \item Many other volatility indexes are built with the same methodology
+    \item Even if an index is not available, it can be built for any asset with a sufficiently liquid option market. For a rough approximation, at-the-money implied volatility will be sufficient. 
+    \item VIX is extremely skewed. Easier and more sensible to model the log (still skewed, but not as much). (When we model in logs, volatility dropping by 50\% and volatility increasing by 100\% are symmetric movements)
+\end{itemize}
+Changes in log VIX at short horizons have thick tails and right skew. Our mixture of two student-t does a good job of capturing $\ln(\text{VIX}_{t + h}) - \ln(\text{VIX}_t) $. Here $h = 1 $ (one day). The largest move is 12 std 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{2026-02-19-08-58-45.png}
+\end{figure}
+\newpage 
+\subsection{Summary of some properties of (log) VIX}
+\begin{enumerate}
+    \item VIX ranges from 9 to 81 from 1990. That's a very broad range for one-month-ahead volatility (std) estimate 
+    \item Very persistent 
+    \item Both log(VIX) and its changes are moderately right skewed, with a long right tail. VIX is highly right-skewed 
+    \item Can change (especially increase) rapidly. Largest one-day move more than doubles the VIX 
+    \item It is strongly negatively correlated with contemparoneours SPY returns
+    \item But has little predictive power for future earnings 
+\end{enumerate}
+\subsection{How we can use the VIX to compute measures of risk in a two-stage analysis}
+\begin{itemize}
+    \item To compute measures of risk, we need a full distribution for portfolio returns 
+    \item Since the VIX is built from option prices, we could use the distribution for $p_{t + h} - p_t $ implied by option prices and construct market-implied measures of risk. We'll learn a more general procedure
+    \item In the more general procedure, we have a time series of estimates at time $ t $ of the volatility (std) of cumulative returns at a given horizon $ h $, denoted $\tilde{\sigma}_{t, h}$ (in the case of VIX, $\tilde{\sigma}_{t, h} = \text{VIX}_t,\, h\approx 21 $), and a time series of realized log returns at that horizon, $p_{t + h} - p_t $. We can then construct the standardized returns $z_{t, t + h} = (p_{t + h} - p_t) / \tilde{\sigma}_{t, h} $ and model $z_{t, t + h} $. Notice that $\tilde{\sigma}_{t, h} $ is formed at time $t $ as a predicted standard deviation of $p_{t, t + h}- p_t $
+    \item For example, we may assume that $z_{t, t + h} $ are Gaussian or student-t (better) or mixture of student-t (even better!)
+\end{itemize}
+Mixture of student-t fit to SPY VIX-standardized monthly log returns $z_{t, t + h} = (p_{t + h} - p_t) / \text{VIX}_t $
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{2026-02-19-09-07-53.png}
+\end{figure}
+\newpage
+\subsubsection{Comments on the two-stage analysis}
+\begin{itemize}
+    \item One way to interpret this two-stage analysis (sometimes called \textit{pre-whitening} of the data) is to go from $(p_{t + h} - p_t) $, which is clearly not i.i.d., to $z_{t, t + h} $, which we then  model as i.i.d.
+    \item Once we have a fitted distribution to $ z_{t, t + h},\, t = 1, \dots, T $, we can produce a forecast distribution for $(p_{T + h} - p_T) $ by drawing from the fitted distribution for $z_{T, T + h} $ (e.g.,  from the mixture of two student-t) and then multiplying all the draws by $\tilde{\sigma}_{T, h}$
+    \item In principle, the best solition is to model everything at once. However, a two-stage analysis can be much more convenient 
+    \item For VaR and ES at low probabilities (far into the tails), getting the distribution on $z_{t, t + h} $ right can be more important than getting $\tilde{\sigma}_{t, h} $ right. Getting $\tilde{\sigma}_{t, h} $ \textit{roughly} right is often relatively easy for a univariate series, and if we are off by say 20\%, our VaR will also be off by the same amount, which is tolerable. But if the distribution on $ z_{t, t + h} $ is off, a VaR at low probabilities may be off by 100\% or more
+\end{itemize}
+\section{anectode: Long-run volatility, forecast horizon and sources of risk}
+\begin{itemize}
+    \item Recall that one source of risk is a mismatch between the forecast horizon and our commitment to a project 
+    \item The VIX (more generally, measures of recent volatility) is a fairly good measure of volatility one month and even a few months ahead, but does not predict volatility at long horizons. In fact, data from many sources suggest that volatility eventually reverses, and extended periods of low volatility predict future above-average volatility. 
+    \item Consistent with the Minsky hypothesis that ``low volatility breeds high volatility''. (During a long period of low volatility, financial institutions take on more risk in the form of more risky projects and more leveraged borrowers). This sets the stage for troubles later on. Conversely, after a period of high volatility and low returns, lenders and borrowers are more cautious, less leverage is take and only high-quality investments are financed, setting the stage for lower volatility
+    \item Notice that from an individual perspective, it may be rational to take a larger position when volatility is low, as long as the forecast horizon of our projects is in line with the forecast horizon on which our measure of volatility is built 
+\end{itemize}
+\newpage 
+\section{Two-stage analysis with our own volatility forecast}
+\begin{itemize}
+    \item In general, a market-based volatility measure and probability distribution will not be available
+    \item Even if options are available for all the assets in our portfolio, there is no market-implied distribution for our portfolio; we cannot get to the distribution of $R_{p, t} = \sum_{j = 1}^{J}w_jR_{j, t} $ from the marginal distribution of each $R_{j, t} $ (because co-movements in $\vec{R}_t $ also affect the distribution of $R_{p, t} $) 
+    \item A convenient procedure is to develop a simple model for $\tilde{\sigma}_{t, h} $ (first-stage), and then proceed as before (VIX case). This two-stage analysis is typically simpler than trying to get everything right in one model. The one-step approach is, when done correctly, the most efficient procedure. However, it is more difficult to get the one-stage model right, particularly at horizons of several days to several months and for skewed distributions. 
+\end{itemize}
+\section{As simple as it gets; last month (or last H) realized volatility from DAILY returns}
+\begin{itemize}
+    \item Many keep things simple and estimate volatility over the next day or week or month with the realized volatility of daily returns over the previous month (some use RV over the previous six months), which is $h = 21 $ in the expression 
+    \begin{gather*}
+        \tilde{\sigma}^2_{t} = \frac{1}{h}\sum_{i = 1}^{h}r^2_{t - i}
+    \end{gather*}
+    where $\tilde{\sigma}^2_{t} $ is interpreted as an estimate made at $t - 1 $ of tehe variance over the \textit{next} day, week or month 
+    \item If all we need is a rough estimate, this may do: the correlation of this simple measure with the VIX is 89\% for $h = 21 $
+    \item The extension to a multivariate setting is simple: 
+    \begin{gather*}
+        \tilde{\vec{V}}_t = \frac{1}{h}\sum_{i = 0}^{h - 1}\vec{r}_{t - i}\vec{r}_{t - i}^T
+    \end{gather*}
+    \item We can improve on this moving average approach somewhat by using smoother estimates 
+\end{itemize}
+\newpage 
+\section{Exponential smoothing and the Risk Metrics approach}
+\begin{itemize}
+    \item In \textit{exponential smoothing} we use an exponential moving average rather than the simpler moving average. The weights decay exponentially, so 
+    \begin{gather*}
+        \tilde{\sigma}^2_{t} = \frac{1}{\sum_{i = 1}^{H}\delta^i}\sum_{i = 1}^{H}\delta^ir^2_{t - 1}
+    \end{gather*}
+    where $ H $ is set to a number large enough to make $\lambda^H $ close to zero. For $H $ large, this expression becomes equivalent to 
+    \begin{gather*}
+        \tilde{\sigma}^2_{t} = \delta\tilde{\sigma}^2_{t - 1} + (1 - \delta)r^2_{t - 1}
+    \end{gather*}
+    \item To calibrate and interpret $\delta $, consider that the half-life is roughly $\log(0.5) / \log(\delta) $, and that $\sum_{i = 1}^{H}\delta^i $ (roughly 1.5 times the half-life) can be considered an \textit{equivalent sample size}
+    \item Setting $\delta = 0.95 $ for daily data, the correlation with the VIX is $0.88 $
+    \item This is the \textit{Risk Metrics} methodology, common among banks. This is a very convenient approach, especially for multivariate covariance matrices $\vec{V}_{t + 1} = \delta\vec{V}_t + (1 - \delta)\vec{r}_t\vec{r}_t^T $
+    \item The exponential moving average has no mean-reversion: 
+    \begin{gather*}
+        \tilde{\sigma}^2_{t + 1 | t} = \delta \tilde{\sigma}^2_{t} + (1 - \delta)\mathbb{E}[r^2_{t + 1 | t}] = \delta\tilde{\sigma}^2_{t} + (1 - \delta)\tilde{\sigma}^2_{t}
+    \end{gather*}
+    and by recursion, 
+    \begin{gather*}
+        \tilde{\sigma}^2_{t + 1 | t} = \tilde{\sigma}^2_{t}
+    \end{gather*}
+    It is possible to modify the recursion to include mean-reversion: 
+    \begin{gather*}
+        \tilde{\sigma}^2_{t} = \hat{\mu} + \delta_1\left(\tilde{\sigma}^2_{t - 1} - \hat{\mu}\right) + \delta_2\left(r^2_{t - 1} - \hat{\mu}\right)
+    \end{gather*}
+    where $\delta_1 + \delta_2 < 1 $, and where $\hat{\mu} $ may be an estimate of the variance using the full sample or some other estimate of long-run variance 
+\end{itemize}
+Note: The first-order autocorrelation of VIX is 0.98, but if we simulate returns $r_t = \text{VIX}^2_t\epsilon_t $ with i.i.d. Gaussian, the first-order autocorrelation of $|r_t| $ is around 0.2 and decays slowly, approximately as in the data. That's because $r^2_t \approx \text{VIX}^2_t\epsilon_t^2 $, so the autocorrelation of VIX is masked by the lack of autocorrelation of $\epsilon^2_t $
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{2026-02-19-11-06-49.png}
+\end{figure}
+\newpage 
+\section{Two-stage analysis with the Risk Metrics approach}
+\begin{itemize}
+    \item Compute, for $t = 1, \dots, T $ (the entire sample size)
+    \begin{gather*}
+        \tilde{\sigma}^2_{t} = \delta \tilde{\sigma}^2_{t - 1} + (1 - \delta)r^2_{t  - 1}
+    \end{gather*}
+    \item Compute $z_{t, t + 1} = \left(p_{t + 1} - p_t\right) / \sqrt{\tilde{\sigma}^2_{t + 1}} $, the daily (or weekly if $p_{t + 1} - p_t $ is weekly return) standardized return. Model $z_{t, t + 1} $ (e.g., with a mixture of student-t) if the interest is in $p_{t + 1} - p_t $. If the interest is in $p_{t + h} - p_t $, with $h > 1 $, then model 
+    \begin{gather*}
+        z_{t, t + h} = \frac{(p_{t + h} - p_t)}{\sqrt{\tilde{\sigma}^2_{t + 1|t} + \tilde{\sigma}^2_{t + 2|t} + \dots + \tilde{\sigma}^2_{t + h|t}}}
+    \end{gather*}
+    \item Once we have fitted a distribution to $z_{t, t + h},\, t = 1, \dots T $, we can produce a forecast distribution for $p_{T + h} - p_t $ for any scenario by drawing from this distribution (e.g., from the mixture of two student-t. The original Risk Metrics used a Gaussian) and then multiplying all the draws by 
+    \begin{gather*}
+        \sqrt{\tilde{\sigma}^2_{T + 1|T} + \tilde{\sigma}^2_{T + 2|T} + \dots + \tilde{\sigma}^2_{T + h|T}} = \sqrt{h}\tilde{\sigma}_{T} 
+    \end{gather*}
+    in this simple approach, and therefore 
+    \begin{gather*}
+        \tilde{\sigma}^2_{T + 2|T} = \delta\tilde{\sigma}^2_{T + 1|T} + (1 - \delta)\mathbb{E}\left[r^2_{T + 1 | T}\right] = \delta\tilde{\sigma}^2_{T + 1|T} + (1 - \delta)\tilde{\sigma}^2_{T + 1|T}\\
+        = \tilde{\sigma}^2_{T + 1|T} = \tilde{\sigma}^2_T
+    \end{gather*}
+    The recursion $\tilde{\sigma}^2_t = \delta\tilde{\sigma}^2_{t - 1} + (1 - \delta)r^2_{t - 1} $ takes some time to settle. $\sigma^2_0 $ can be initialized at the unconditional mean, and it may then be advisable to eliminiate the first $J $ observations, where $J $ is s.t. $\delta^J $ is small. 
+\end{itemize}
+\section{Daily SPY returns example}
+\begin{itemize}
+    \item $\tilde{\sigma}^2_{t} = \delta\tilde{\sigma}^2_{t - 1} + (1 - \delta)r^2_{t - 1},\, \delta = 0.95, \text{ or } \tilde{\sigma}^2_{t} = \frac{1}{21}\sum_{i = 1}^{21}r^2_{t - i} $ (similar results)
+    \item Model $r_t/\tilde{\sigma}_{t} $ by mixture of student-t
+    \item Kurtosis of $r_t $ is 11.8, of $r_t/\tilde{\sigma}_{t} $ is 6.7
+    \item IMPORTANT: Volatility clustering always generates thick tails. $\tilde{\sigma}_{t}\epsilon_t $ always has thicker tails than $\tilde{\sigma}\epsilon_t $
+    \item In a two-stage approach, it's OK if our estimate is biased (that is, if the average value is systematically lower or higher than the true value). We can use a mad estimate $\tilde{\sigma}^2_{t} = \frac{1}{21}\sum_{i = 0}^{20}|r_{t - i}| $ and typically achieve a better fit 
+\end{itemize}
+\newpage 
+\section{Monthly cumulative log returns, standardized by std(t)}
+\begin{itemize}
+    \item Montly cumulative $r_t / \tilde{\sigma}_t $ are fairly close to Gaussian. Only mild skewness
+    \item Conclusions (IMPORTANT): 
+    \begin{enumerate}
+        \item The slowness is converging to a Gaussian (CLT precision) is due largely to volatility clustering
+        \item Since volatility is highly predictable, even a very simple model for $\tilde{\sigma}_t  $, and hence $r_t / \tilde{\sigma}_t  $ is very successful in moving us closer to Gaussianity 
+    \end{enumerate}
+\end{itemize}
+\begin{center}
+    \begin{tabular}{|c|c|c|}
+        \hline 
+        \textbf{MONTHLY} & cumulative $r $ & cumulative $r_t / \tilde{\sigma}_t  $\\\hline 
+        kurtosis & 8.1 & 3.5\\\hline 
+        skew & -2.1 &  -0.7\\\hline 
+        \textbf{Monthly} & & \\\hline 
+        kurtosis & 7.9 & 2.9\\\hline 
+        skew & -2.5 &  -0.2\\\hline 
+    \end{tabular}
+\end{center}
+\subsection{Comments}
+\begin{itemize}
+    \item The approach outlined above is simple and produce reasonable estimates of volatility, VaR, ES, at fairly short horizons (say one day to a couple of months)
+    \item The model for $\tilde{\sigma}^2_t  $ is very simple and cannot reproduce the strong negative contemparoneous correlation between SPY return and the VIX
+    \item Skewness in $(p_{t + h} - p_t) $ is modeled in the second stage only. Many softwares use a Gaussian or a student-t, and therefore cannot produce skewness 
+    \item No mean-reversion is modeled in the simple, standard approach. The error deriving from this assumption will grow with the horizon. E.g., recent low (high) volatility does not predict the low (high) volatility two years out. For long-horizon forecasting, we need the model to include a mean 
+    \begin{gather*}
+        \tilde{\sigma}^2_t  = \hat{\mu} + \delta_1\left(\tilde{\sigma}^2_{t - 1} - \hat{\mu} \right) + \delta_2\left(r^2_{t - 1} - \hat{\mu}\right)
+    \end{gather*}
+    where $\delta_1 + \delta_2 < 1 $, and where $\hat{\mu} $ may be an estimate of the variance using the full sample or some other estimate of long-run variance. 
+    \item This now looks a lot like a full GARCH(1, 1) model 
+\end{itemize}
+\newpage 
+\section{The GARCH(1, 1) model}
+\begin{itemize}
+    \item The GARCH family models the changing conditional volatility of returns (most often applied to daily returns)
+    \item LOTS of variations. The most common is the GARCH(1, 1) model 
+    \begin{gather*}
+        r_t = c + \sigma_tz_t\\
+        \sigma^2_t = \alpha_0 + \alpha_1r^2_{t - 1} + \beta_1\sigma^2_{t - 1}
+    \end{gather*}
+    where $z_t \sim N(0, 1) $ or $z_t\sim t(0, 1, v) $
+    \item Variance at time $t $ is a deterministic function of past values of $r $
+    \item We are now estimating rather than calibrating parameters. Mean-reversion is included in the model 
+    \item Estimation is by MLE. Fast.
+    \item Having estimated a GARCH(1, 1), we can easily simulate data 
+    \item The simulated data will show (in their unconditional distribution) kurtosis much larger than 3 even if $z_t \sim N(0, 1) $
+    \item Notice that in the GARCH model, by construction, sums of $z_t $ are i.i.d. and are either Gaussian (if $z_t\sim N(0, 1)$) or quickly converge to a Gaussian, while $r_t\approxeq \sigma_tz_t $ is a mixture (of Gaussian or of t) and sums of $r_t $ are not i.i.d. and converge slowly to Gaussian
+    \item Tje GARCH(1, 1) cannot generate meaningful skewness in cumulative returns, and $\text{corr}(\sigma_{t + 1}, r_t) = 0 $. The simplest model to correct both problems is the threshold-GARCH(1, 1)
+\end{itemize}
+\subsection{Threshold GARCH(1, 1)}
+\begin{itemize}
+    \item There are several versions and several ways to write this model. The most intuitive is perhaps 
+    \begin{gather*}
+        r_t = c + \sigma_tz_t\\
+        \sigma^2_t = \alpha_0 + \alpha_1r^2_{t - 1} I(r_{t - 1} > 0) + \alpha_2r_{t - 1}^2 I(r_{t - 1} \le 0) +  \beta_1\sigma^2_{t - 1}
+    \end{gather*}
+    Estimation for the SPY and most financial assets has $\alpha_1 < \alpha_2 $, implying that negative returns increase the variance more than positive returns
+    \item This gives $\text{corr}(\sigma_{t + 1}, r_t) < 0 $ and generates skewness in cumulative returns $(p_{t + h} - p_t) $
+    \item From personal experience, the performance of the threshold-GARCH(1, 1) deteriorates quickly with $ h $
+\end{itemize}
+
+
+\end{document}

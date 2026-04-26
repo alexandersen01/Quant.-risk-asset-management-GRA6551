@@ -1,0 +1,74 @@
+\documentclass[10pt]{article}
+
+\usepackage{parskip}
+\usepackage[margin=1in]{geometry} 
+\usepackage{amsmath,amsthm,amssymb, graphicx, multicol, array}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{float}
+\usepackage{href-ul}
+ 
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+ 
+\newenvironment{problem}[2][Problem]{\begin{trivlist}
+\item[\hskip \labelsep {\bfseries #1}\hskip \labelsep {\bfseries #2.}]}{\end{trivlist}}
+
+\begin{document}
+ 
+\title{Assignment 4}
+\author{Jakob Sverre Alexandersen\\
+GRA6551 Quantitative Risk and Asset Management}
+\maketitle
+Using daily data on the SPY for the full sample (NOTE: most of the graph are based on data ending in Feb. 2019 --- graphs will look different)
+\begin{enumerate}
+    \item Do a QQ plot of monthly cumulative log returns against a normal distribution
+    \item Plot the correlogram of the absolute value of daily log returns
+    \item Compute the VaR and ES at 98\% confidence for cumulative log returns at one day, one month, and one quarter horizons, using the empirical distribution. Use all data points (overlapping returns)
+    \item Repeat 1) and 3) for the sub-sample 1993-2000. Comment on the differences. 
+\end{enumerate}
+\newpage 
+\begin{enumerate}
+    \item If the data were normally distributed, points would lie on the straght red line. We have fat tails, showing that etreme returns are more common than a normal distribution predicts. 
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.8\textwidth]{2026-02-05-10-20-36.png}
+    \end{figure}
+    \item The slow decay of positive autocorrelation indicates volatility clustering (high volatility periods persist over time)
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.8\textwidth]{2026-02-05-10-25-01.png}
+    \end{figure}
+    \newpage 
+    \item The values are as follows: 
+    \begin{center}
+        \begin{tabular}{|c|c|c|}
+            \hline 
+            & VaR & ES\\\hline 
+            1 day & -0.2688 & -0.418\\\hline 
+            1 month: & -0.1308 & -0.2008\\\hline 
+            1 quarter & -0.2463 & -0.3380\\\hline
+        \end{tabular}
+    \end{center}
+    \item Subsample: 
+    \begin{figure}[H]
+        \centering
+        \includegraphics[width=0.8\textwidth]{2026-02-05-10-34-08.png}
+    \end{figure}
+    And the values: 
+    \begin{center}
+        \begin{tabular}{|c|c|c|}
+            \hline 
+            & VaR & ES\\\hline 
+            1 day & -0.0256 & -0.0285\\\hline 
+            1 month: & -0.0914 & -0.0966\\\hline 
+            1 quarter & -0.0730 & -0.0736\\\hline
+        \end{tabular}
+    \end{center}
+    1993 - 2000 shows a more bullish market, resulting in less fat-tailed behavior than the full samples, which includes several market crashes. 
+
+    The period was generally characterized by strong positive returns with moderate volatility (until the very end). We see smaller absolute VaR and ES values compared to the full sample. This is because the full sample includes more extreme market events.
+\end{enumerate}
+
+
+\end{document}

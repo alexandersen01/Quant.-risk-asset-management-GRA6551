@@ -1,0 +1,5 @@
+\contentsline {section}{\numberline {1}Cont.}{2}{section.1}%
+\contentsline {section}{\numberline {2}Comments}{2}{section.2}%
+\contentsline {section}{\numberline {3}Comparison with mean-variance optimization}{2}{section.3}%
+\contentsline {section}{\numberline {4}Comments on comparison}{3}{section.4}%
+\contentsline {section}{\numberline {5}Kelly for a portfolio of risky assets}{3}{section.5}%

@@ -1,8 +1,8 @@
 # Fdb version 4
-["pdflatex"] 1769171548.23869 "/Users/jakobsverrealexandersen/Documents/Quant.-risk-asset-management-GRA6551/lectures/lec3/lec3.tex" "lec3.pdf" "lec3" 1769171549.54664 0
-  "/Users/jakobsverrealexandersen/Documents/Quant.-risk-asset-management-GRA6551/lectures/lec3/lec3.tex" 1769171546.5448 10172 d858a9c0502a0c57d995955c2f05890e ""
+["pdflatex"] 1773397530.36647 "/Users/jakobsverrealexandersen/Documents/Quant.-risk-asset-management-GRA6551/lectures/lec3/lec3.tex" "lec3.pdf" "lec3" 1773397531.0556 0
+  "/Users/jakobsverrealexandersen/Documents/Quant.-risk-asset-management-GRA6551/lectures/lec3/lec3.tex" 1773397529.51562 10172 9386bea78e8c502c92449542e56e2844 ""
   "/Users/jakobsverrealexandersen/Library/Application" 1765462360.28431 58 5be58d25415c6b0826fe498532e200cf ""
-  "/Users/jakobsverrealexandersen/Library/Application Support/MiKTeX/texmfs/data/fonts/map/pdftex/pdftex.map" 1767867702.22625 83200 714e5c49571e26c699798bee0bf80c78 ""
+  "/Users/jakobsverrealexandersen/Library/Application Support/MiKTeX/texmfs/data/fonts/map/pdftex/pdftex.map" 1772096847.91448 85026 eb5c82127a8118f6880fc77f906c4b6b ""
   "/Users/jakobsverrealexandersen/Library/Application Support/MiKTeX/texmfs/data/fonts/pk/ljfour/jknappen/ec/dpi600/tcrm1000.pk" 1744540813.57998 11548 0b94a34568be8fa29753d7fc570ea10e ""
   "/Users/jakobsverrealexandersen/Library/Application Support/MiKTeX/texmfs/data/miktex/data/le/pdftex/pdflatex.fmt" 1744540792.33739 12053120 514daef0bf02ba4323c4635a48e46f13 ""
   "/Users/jakobsverrealexandersen/Library/Application Support/MiKTeX/texmfs/install/fonts/tfm/jknappen/ec/tcrm1000.tfm" 1744540108.1212 1436 c7f957a372ef2fbe93c0982f96625e12 ""
@@ -109,10 +109,10 @@
   "image.png" 1769164111.55533 87167 41ff5b34817c0b422871cce369a47d0d ""
   "image2.png" 1769164706.33186 87676 24c96572eb429efd7445ca182900d27d ""
   "image3.png" 1769164777.88327 36408 4534cace6c3778d1dcd40b079474663b ""
-  "lec3.aux" 1769171549.38137 2042 3be97ba87056d3023d214d8a21172a60 "pdflatex"
-  "lec3.out" 1769171549.38311 2086 d0a34992043bcf9cc1be1a545bfc898c "pdflatex"
-  "lec3.tex" 1769171546.5448 10172 d858a9c0502a0c57d995955c2f05890e ""
-  "lec3.toc" 1769171549.38408 851 bb198cc34eb66c80a75378461779b311 "pdflatex"
+  "lec3.aux" 1773397530.92204 2042 3be97ba87056d3023d214d8a21172a60 "pdflatex"
+  "lec3.out" 1773397530.92311 2086 d0a34992043bcf9cc1be1a545bfc898c "pdflatex"
+  "lec3.tex" 1773397529.51562 10172 9386bea78e8c502c92449542e56e2844 ""
+  "lec3.toc" 1773397530.92403 851 bb198cc34eb66c80a75378461779b311 "pdflatex"
   (generated)
   "lec3.aux"
   "lec3.log"

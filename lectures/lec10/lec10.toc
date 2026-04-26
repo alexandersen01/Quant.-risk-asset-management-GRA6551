@@ -1,0 +1,6 @@
+\contentsline {section}{\numberline {1}Multivariate facts and models}{2}{section.1}%
+\contentsline {section}{\numberline {2}Some stylized facts of multivariate financial time series}{2}{section.2}%
+\contentsline {section}{\numberline {3}Multivariate normal}{2}{section.3}%
+\contentsline {section}{\numberline {4}Multivariate $t $}{3}{section.4}%
+\contentsline {section}{\numberline {5}Modeling ``increasing correlations in time of stress'', and exploring its consequences}{4}{section.5}%
+\contentsline {section}{\numberline {6}Model mis-specification and VaR}{6}{section.6}%

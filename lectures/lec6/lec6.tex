@@ -1,0 +1,126 @@
+\documentclass[10pt]{article}
+
+\usepackage{parskip}
+\usepackage[margin=1in]{geometry} 
+\usepackage{amsmath,amsthm,amssymb, graphicx, multicol, array}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{href-ul}
+ 
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+ 
+\newenvironment{problem}[2][Problem]{\begin{trivlist}
+\item[\hskip \labelsep {\bfseries #1}\hskip \labelsep {\bfseries #2.}]}{\end{trivlist}}
+
+\begin{document}
+ 
+\title{Univariate distributions: student-t, mixtures of normals II}
+\author{Jakob Sverre Alexandersen\\
+GRA6551 Quantitative Risk and Asset Management\\
+Lecture 6}
+\maketitle
+
+\tableofcontents
+\newpage
+\section{Recap}
+\textbf{Modeling thick tails and skewness in univariate returns}
+\begin{itemize}
+    \item The empirical distributions of nearly all financial log returns have thicker tails than Gaussian, and many are strongly skewed 
+    \item To compute most risk measures, these features should be modeled 
+    \item We start with modeling \textit{unconditional} distribution of (cumulative) log returns, e.g., $p(r_{t + 1}) $ for one period returns, assuming returns are i.i.d. This does not account for volatility clustering. Eventually we will model the \textit{conditional} distribution $p(r_{t + 1}|\Omega_t) $ to compute expected returns, VaR, ES etc... 
+    \item We have seen the student-T distribution, and mixtures of normals, which can approximate any shape 
+\end{itemize}
+
+\textbf{A mixture of normals with $\mu_2 = \mu_1 $ always has kurtosis $> 3 $}
+
+Here, $\mu_1 = \mu_2 = 0,\,\sigma_1 = 1,\, \sigma_2 = 3,\, \pi = 0.7$
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{2026-02-18-14-15-08.png}
+\end{figure}
+\newpage 
+\textbf{Useful to model skew similar to financial data: a ``good state'' component with high mean and low variance, and a lower-probability ``bad state'' component with low mean and high variance}
+
+Here, $\mu_1 = 0,\,\mu_2 = -1.5,\,\sigma_1 = 1,\, \sigma_2 = 2,\, \pi = 0.7$
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{2026-02-18-14-29-02.png}
+\end{figure}
+A mixture of 3 normals captures skewness and fat tails 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{2026-02-18-14-30-05.png}
+\end{figure}
+\newpage 
+A mixture of 3 normals approximates a t-distribution
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{2026-02-18-14-30-36.png}
+\end{figure}
+\section{From mixtures of normals to mixtures of student-t}
+\begin{itemize}
+    \item At least three components may be needed when displaying both skewness and fat tails with financial data 
+    \item For financial data, an alternative is a mixture of student-t with fewer components. A mixture of student-t with 2 components will typically fit as well as a mixture of normals with 4-5, but is less prone to overfitting and producing (unrealistic) multimodal distributions. 
+    \item General situation in statistics and machine learning: many and simpler vs fewer and more complex
+    \item For point forecasing, many successful approaches in ML sum up or average many simple functions 
+    \item For modeling distributions, my experience is that \textit{fewer and more complex} is ususally superior. A first step is to go from mixtures of normals to mixtures of student-t
+\end{itemize}
+\newpage 
+\subsection{Mixtures of two student-t}
+A mixture of two univariate skew-t distributions is defined by 7 parameters: 
+\begin{center}
+    \begin{tabular}{|c|c|}
+        \hline 
+        $mu_1 $ & mean of the first component\\\hline 
+        $\sigma^2_1 $ & scale of the first component\\\hline 
+        $mu_2 $ & mean of the second component\\\hline 
+        $\sigma^2_2 $ & scale of the second component\\\hline 
+        $\pi $ & probability of the first component\\\hline 
+        $v_1 $ & df of first component\\\hline 
+        $v_2 $ & df of second component\\\hline 
+    \end{tabular}
+\end{center}
+The pdf is 
+\begin{gather*}
+    \pi t\left(\mu_1,\, \sigma^2_1,\, v_1\right) + (1 - \pi)t\left(\mu_2,\, \sigma^2,\, v_2\right),
+\end{gather*}
+where $t\left(\mu,\, \sigma^2,\, v\right) $ is the student-t density 
+\begin{gather*}
+    p(y_i) = \frac{\Gamma\left(\frac{v + 1}{v}\right)}{\sqrt{v\pi}\Gamma\left(\frac{v}{2}\right)}\left(1 + \frac{\big((y_i - \mu) / \sigma\big)^2}{v}\right)^{-\frac{v + 1}{2}}\frac{1}{\sigma}
+\end{gather*}
+To generate draws, we draw $y $ from the first component $t\left(\mu_1,\, \sigma^2_1,\, v_1\right) $, with probability $\pi $, and otherwise from $t\left(\mu_2,\, \sigma^2_2,\, v_2\right) $
+
+\textbf{MLE, 1 month. Returns in percent}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{2026-02-18-15-05-53.png}
+\end{figure}
+\textbf{Some comments:}
+\begin{itemize}
+    \item Bonds returns are roughly symmetric, only require one component with df 5.9 (thick tails). Notice the degeneracy at the ear 1 horizon
+    \item Other returns are asymmetric, common structure: 1) ``good state'' (high mean, low vol), 2) ``bad state'' (low mean, high vol, low df)
+    \item The ``bad state'' parameters determine behavior in the tails 
+    \item In three cases, one component is estimated to be Gaussian (very high df)
+    \item The Hessian and VCV matrix are ill-behaved at such high df, BUT the density plots and QQ plots (what we really care about) show great improvement over a Gaussian (VaR, ES, etc \dots more accurate)
+\end{itemize}
+\newpage 
+\textbf{SPY log return 1990-2019, MLE. Returns in percent. $m_1,\,m_2,\,\sigma_1,\,\sigma_2 $ are anuallized. Notice the ``good state'' and ``bad state'' (lower mean, higher variance) and the very low df at short horizons}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.4\textwidth]{2026-02-18-15-45-55.png}
+\end{figure}
+\textbf{Computing risk measures by simulation}
+\begin{itemize}
+    \item Computing measures of risk (variance, mad, semi-variance, VaR, ES \dots) from mixtures of normals and mixtures of student-t is not as straightforward as for one-component
+    \item With some work, analytical solutions can still be obtained. However, the easiest approach is to compute any statistic of interest by simulation: 
+    \begin{enumerate}
+        \item Generate a very large number of draws from a mixture (with the params we have estimated by maximum likelihood)
+        \item Compute any statistic of interest from the simulated draws 
+    \end{enumerate}
+    \item Drawing 1,000,000 observations from a mixture of two student-t and computing VaR and ES is quick
+\end{itemize}
+
+\end{document}

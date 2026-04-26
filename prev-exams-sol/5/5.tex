@@ -1,0 +1,94 @@
+\documentclass[10pt]{article}
+
+\usepackage{parskip}
+\usepackage[margin=1in]{geometry} 
+\usepackage{amsmath,amsthm,amssymb, graphicx, multicol, array}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{href-ul}
+ 
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\mathbb{E}}
+ 
+\newenvironment{problem}[2][Problem]{\begin{trivlist}
+\item[\hskip \labelsep {\bfseries #1}\hskip \labelsep {\bfseries #2.}]}{\end{trivlist}}
+
+\begin{document}
+ 
+\title{Final 2025 -- Proposed Full Solution}
+\author{Jakob Sverre Alexandersen\\
+GRA6551 Quantitative Risk and Asset Management}
+\maketitle
+
+\textbf{1.} Prove that the minimum variance portfolio (MVP) cannot be equivalent to the mean-variance optimal portfolio (MV) if different assets do not have the same expected return. (Hint: a counter-example is sufficient.)
+
+Suppose all assets are uncorrelated and have the same variance. In the MVP case, the weights are: 
+\begin{gather*}
+    w_i^{\text{MVP}} = \frac{1}{N}
+\end{gather*}
+Note that the MVP does not depend on expected returns nor variance at all. 
+
+Due to the fact that the assets are uncorrelated, the MV case has weights proportional to: 
+\begin{gather*}
+    w_i^{\text{MV}} = \frac{\mathbb{E}[R_i]}{\sigma^2}
+\end{gather*}
+Let:
+\begin{itemize}
+    \item $\mathbb{E}[R_1] = 0.05 $
+    \item $\mathbb{E}[R_2] = 0.1 $
+    \item $\sigma^2 = 1 $
+    \item $N = 2 $
+\end{itemize}
+Thus, $w_i^{\text{MVP}} = (0.5, 0.5) $, and after normalizing, $w_i^{\text{MV}} = (1/3, 2/3) $. Hence MVP $\neq $ MV. \qed 
+
+\textbf{2.} Suppose that a risky asset has $P_T = P_0$ after $T$ periods. How is it possible for an allocation to this asset to produce strictly positive average log returns (and hence final wealth)? What range of values could this allocation take?
+
+The setup states that the asset starts and ends on the same price. Therefore the average per-period log return of the asset itself is exactly zero. Since it is stated that the asset is risky, we know that volatility is positive. By the log-normal relationship between arithmetic and log returns, 
+\begin{gather*}
+    R = 0.5\sigma^2 = > 0 
+\end{gather*}
+So although the start and final price are the same, the asset has positive average arithmetic returns, there is volatility to be pumped. 
+
+The average log return is:
+\begin{gather*}
+    0.5 \sigma^2 l(1 - l)
+\end{gather*}
+Trivially, if we maximize w.r.t. $l $, it is 0.5, and the range $l $ can take is $0 < l < 1 $. When $l = 0 $, we just do not invest at all, and when $l = 1 $, we just hold the asset and reap zero log return. 
+\newpage 
+\textbf{3.} (i) Describe the two-stage approach to computing VaR and ES, first in general terms, then with the specific choices we made in this course. (ii) What are some advantages of this approach?
+
+First we must remember that raw returns are not i.i.d., they exhibit volatility clustering. If we modeled the unconditional return distribution we would get an answer like ``on an average day the worst 1\% loss looks like X,'' ignoring whether today is calm or turbulent. What we actually want is the conditional distribution given today's information set. Therefore we can split the problem into two easier sub-problems: i) forecast next period's conditional volatility and ii) standardize past returns by their conditional volatility, and fit a distribution to those (more nearly i.i.d.) standardized returns
+
+In this course, we used either the VIX (for the SPY index, options pricing gives us market-implied volatility), or we used exponential smoothing over past squared returns. For stage 2 we used fitted a mixture of 2 student-t distributions to the standardized returns. The two components capture a good regime and a bad regime, with high/low mean and low/high variance, which together generate fat tails and skewness 
+
+Some advantages for this approach, is that getting the distribution right matters more than getting the volatility right, which it allows us to do. Additionally, the fact that it is modular lets us improve the stages independently. It is also robust since standardized residuals are much closer to i.i.d. than raw returns.
+
+\textbf{5.} (i) What is a factor model for returns? When is it used? Write down the main equations. (ii) How can it be used to compute the VaR of a portfolio?
+
+A factor model for returns is a way to unite factors in asset returns into a smaller subset of common drivers, and idiosyncratic drivers. Idiosyncratic drivers are what's specific for the individual assets (such as the CEO tweeting a slur, or one of their products being recalled). The point of a factor model is to reduce the dimensionality of the covariance matrix for ease of computation, and we assume that the idiosyncratic drivers all cancel each other out. It can be used to model risk on assets, portfolio optimization, dimensionality reduction and for asset pricing. 
+
+I have not memorized the main equations. 
+
+As mentioned, a factor model decomposes asset returns into systematic and idiosyncratic factors and residuals, which again induces a corresponding decomposition of portfolio variance into a systematic component, and an idiosyncratic component. Assuming conditional normality of the factor returns, the portfolio return is normally distributed, and VaR at a given confidence level is the appropriate normal quantile scale by the portfolio's SD.
+
+\newpage 
+
+\textbf{8.} (i) Provide a formal definition of Value-at-Risk and Expected Shortfall, then illustrate the concepts using plots. (ii) Discuss the need to use conditional distribution of returns.
+
+VaR: the smallest threshold such that the probability of exceeding it is at most $1 - \alpha $. And ES is the expected loss conditional on being in the bad tail, i.e., ``if things go bad, how bad can they get on average?''
+
+We can picture the return density on a bell curve, and if we mark the left 5\% region, then VaR is the point on the horizontal axis cutting that 5\% tail off, and ES is the average return inside that shaded tail, summarizing that entire shaded region. 
+
+The reason why we use a conditional distribution of returns is because the unconditional distribution treats the returns as i.i.d., which is empirically false. Volatility is highly time-varying and persistent. If we use the unconditional distribution, we under- and overestimate risk, leading to missed gains and bigger losses. 
+
+\textbf{9.} Discuss at least three severe errors in building and/or using a Value-at-Risk model.
+
+\begin{itemize}
+    \item Mismatching forecasting horizon with commitment horizon. VaR should be computed at the horizon over which positions are actually held. 
+    \item Assuming a Gaussian Distribution. Financial returns are almost never Gaussian. Tails are usually fatter, and distributions are left-skewed because correlations rise in stress. A Gaussian model often understates tail risk. 
+    \item Estimating on a non-representative sample. If we calibrate a VaR on periods with little volatility and stress, we get an artificially low risk-estimate. A representative model must include periods of high stress, otherwise the model has never seen the events it's supposed to warn about. 
+\end{itemize}
+\end{document}

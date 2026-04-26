@@ -1,0 +1,184 @@
+\documentclass[10pt]{article}
+
+\usepackage{parskip}
+\usepackage[margin=1in]{geometry} 
+\usepackage{amsmath,amsthm,amssymb, graphicx, multicol, array}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{href-ul}
+ 
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+ 
+\newenvironment{problem}[2][Problem]{\begin{trivlist}
+\item[\hskip \labelsep {\bfseries #1}\hskip \labelsep {\bfseries #2.}]}{\end{trivlist}}
+
+\begin{document}
+ 
+\title{Kelly-Thorp criterion I}
+\author{Jakob Sverre Alexandersen\\
+GRA6551 Quantitative Risk and Asset Management\\
+Lecture 8}
+\maketitle
+
+\tableofcontents
+\newpage
+
+\section{Intro}
+\begin{itemize}
+    \item Investing is best viewed as dynamic rather than as a one-shot decision
+    \item It is natural for investors to focus on which asset they want to buy, but once we understand investing as dynamic, ``how much'' can be as or more important than ``what'' 
+    \item Today we'll learn one approach to the problem of dynamic investing with some great properties: a) makes ruin impossible under well-defined conditions, b) theoretically dominates all other approaches in a well-defined sense, c) can be summarized in fairly simple rules, d) has been employed, explicitly or implicitly by many sophisticated traders for decades
+    \item We introduce the Kelly-Thorp criterion with a simple setup
+\end{itemize}
+
+Simple bet. 2 outcomes. If you win, you double your bet, if you lose, you lose your bet. Probability of winning is $p $. You must reinvest your winnings. You must decide what fraction $f $ of your wealth to bet. In this simple situation, the Kelly-criterion suggests to maximize the EV of next period log wealth. Standardize $W_t = 1 $, and solve
+\begin{gather*}
+    \max_f \mathbb{E}[\log(W_{t + 1})] = \max_f[p\times\log(1 + f) + (1 - p)\log(1 - f)]
+\end{gather*}
+The FOC is 
+\begin{gather*}
+    \frac{p}{1 + f}- \frac{1 - p}{1 - f} = 0
+\end{gather*}
+which has an an analytical solution as 
+\begin{gather*}
+    f^* = 2p - 1
+\end{gather*}
+\begin{enumerate}
+    \item You always bet a constant fraction of your money. e.g., if $p = 0.6 $, you bet 20\%. How much you have won or lost does not matter. Empirically, our emotions can lead some people to overbetting when losing, other to under-betting when losing, and others to initially overbet, then underbet 
+    \item You bet more aggressively if your edge (here $p - 0.5 $) is bigger 
+    \item If you do not have an edge ($p \le 0.5 $), you do not play. 
+\end{enumerate}
+\textbf{Comparison with maximization of $\mathbb{E}[W] $ (maximization of expected returns instead of expected log returns)}:
+\begin{gather*}
+    \mathbb{E}[W_{t + 1}] = p\times (1 + f) + (1 - p)(1 - f) = 1 + 2pf - f
+\end{gather*}
+If $p > 0.5 $, the expected wealth (return) is increasing in $f $. So if your goal is to maximize expected returns, you set $f = 1 $ for any $p > 0.5 $
+\begin{itemize}
+    \item Maximizing expected log returns does not maximize expected returns, and vice versa 
+    \item The expected wealth after betting $J $ times is $(1 + 2pf - f)^J $. For even moderately large $J $ (and $p > 0.5 $), this is a much larger number for $f = 1 $ than for $f = 0.2 $. So why maximize expected log returns? Here we are maximizing the mean terminal wealth, while the Kelly criterion can be shown to maximize the \textit{median} terminal wealth 
+\end{itemize}
+\newpage 
+\begin{itemize}
+    \item The problem with $f = 1 $ is that after $J $ bets you have: $W_{t + j} = 0 $ with probability $1 - p^J \text{ and } W_{t + j} = 2^J \text{ with probability }p^J $. There is just one lucky path leading to riches, and all other paths lead to ruin. If you play this long enough, your EV becomes boundless, but you have almost certainly lost everything. Ruin is almost certain. Most would find this unpalpable. Lesson: (sufficiently large) overbetting lead to almost certain ruin and an extremely skewed distribution of wealth. 
+    \item By contrast, the Kelly criterion makes ruin impossible: your wealth never reaches zero, and you can keep playing until, eventually, you are almost certain of increasing your wealth if you have an edge (if $p > 0.5 $)
+\end{itemize}
+\section{More general problem}
+\begin{itemize}
+    \item The Kelly criterion, as refined and applied by Ed Thorp, is widely known among gamblers 
+    \item For a more general bet where, if you win, the value of your investment goes from 1 to $1 + b $, and if you lose, from $1 \text{ to } 1 - a $, we can still derive an analytical expression for the optimal $f $
+    \begin{gather*}
+        f^* = p/a - (1 - p) / b
+    \end{gather*}
+    \item In moving from gambling to investing, we have several modifications to consider, including: a) returns are continuous (have a continuous distribution), b) it is much more difficult to reliably estimate the edge
+\end{itemize}
+\section{Properties of the Kelly criterion (assuming the edge is known)}
+\begin{enumerate}
+    \item Beats any other strategy in the sense that, for large $J $, it produces higher wealth with probability approaching one 
+    \item Ruin impossible ($p\to 0 $)
+    \item A myopic policy is optimal: no need to consider future investment opportunities. (Note: this will not hold exactly with time-varying opportunities and transaction costs)
+    \item The optimal fraction $f^* $ can be very large and induce a volatility of returns that few can tolerate. Most practitioners use fractional Kelly (set $f = 0.5f^* $, say) for this and other reasons 
+\end{enumerate}
+\newpage 
+\section{Fully general problem (still one risky asset)}
+The return from an investment is $1 + f_tR_t $. Assuming we'll reinvest at all subsequent $t $, we choose $f $ to maximize the expected log final wealth or, equivalently, the expected gemetric growth rate 
+\begin{gather*}
+    \max_{f_1,\dots, f_T}\mathbb{E}\left[\frac{1}{T}\sum_{t = 1}^{T}\log(1 + f_tR_{t + 1})\right]
+\end{gather*}
+If $R_{t} $ is i.i.d. or if transaction costs are zero, the optimal policy is myopic in the sense that we solve the more general intertemporal problem by solving at each $t $ the one-period problem 
+\begin{gather*}
+    \max_{f_t}\mathbb{E}_t[\log(1 + f_tR_{t + 1})]
+\end{gather*}
+so we can drop time subscript and write 
+\begin{gather*}
+    \boxed{\max_{f}\mathbb{E}_t[\log(1 + fR)]}
+\end{gather*}
+understanding that $f $ is chosen at the start of the period and $R $ is observed at the end of the period 
+\begin{itemize}
+    \item With a full distribution specified for $R $, we can always solve 
+    \begin{gather*}
+        \max_f \mathbb{E}[\log(1 + fR)]
+    \end{gather*}
+    numerically (draw from the distribution of $R $, and maximize the expression wrt $f $). Notice that $f $ will never allow ruin (defined as $fR < -1 $), as $\log(0) = -\infty $
+    \item This is feasible with one risky asset, or even a few. Notice we must specify a distribution for $R $. Tricky with many assets. An approximation is typically used. 
+\end{itemize}
+\subsection{Approximate solution}
+\begin{itemize}
+    \item If we keep this ``no ruin'' condition in mind, we can use an approximation. Take a second-order Taylor expansion of $\log(1 + fR) $ around $f = 0 $, and obtain 
+    \begin{gather*}
+        \log(1 + fR) \approx fR - 0.5f^2R^2
+    \end{gather*}
+    Derivation: A second-order Taylor expansion of the function $h(\cdot)$ around a point $x_0 $ is given by 
+    \begin{gather*}
+        h(x)\approx h(x_0) + (x - x_0)\frac{\partial h(\cdot)}{\partial x_0} + 0.5(x - x_0)^2 \frac{\partial^2 h(\cdot)}{\partial^2 x_0}
+    \end{gather*}
+    In our case we evaluate around $f = 0 $ and hence $x_0 = 1 $, $h(x_0) = \log(1) = 0 $
+    \begin{gather*}
+        x - x_0 = fR\quad \frac{\partial h(\cdot)}{\partial x_0} = \frac{1}{x_0} = 1\quad \frac{\partial^2 h(\cdot)}{\partial^2 x_0} = -\frac{1}{x_0^2} = -1\quad (x - x_0)^2 = fR
+    \end{gather*}
+    \item We then approximate 
+    \begin{gather*}
+        \mathbb{E}[\log(1 + fR)]\approx \mathbb{E}[fR - 0.5R^2] = f\mu - 0.5f^2 \mathbb{E}[R^2]\approx f\mu - 0.5f^2\sigma^2
+    \end{gather*}
+    where $\mu = \mathbb{E}[R],\,\sigma^2 = \text{var}(R) $. Maximizing this wrt $f $ gives 
+    \begin{gather*}
+        f^* = \frac{\mu}{\sigma^2}
+    \end{gather*}
+    \item Comment: $\mathbb{E}[fr] = f \mathbb{E}[R] $, but higher $f $ have an ambiguous effect on $\mathbb{E}[r]\approx f\mu - 0.5f^2\sigma^2 $ due to the volatility drag
+\end{itemize}
+\newpage 
+\section{Comments, implications, extensions}
+\begin{enumerate}
+    \item Setting $f = 1 $ for convenience just to make this point, we have $\mathbb{E}[\log(1 + R)]\approx \mu - 0.5\sigma^2 $. Practitioners refer to this effect as the volatility drag (the volatility of returns drags down the average value of log returns, which is what we usually care about when compounding)
+    \item The relevant time horizon at which to comoute the distribution of $R $ is the shortest horizon at which we can modify our position. It can be a day for a hedge fund or five years for a construction firm. Remember the importance of using the correct horizon!
+    \item With $\sigma^2 = \text{var}(R) \text{ and } f^* = \mu / \sigma^2 $ the optimal position, the standard deviation of our portfolio returns $\sigma^*_p \text{ is }\sigma\mu / \sigma^2 = \mu/\sigma $. Hence $\sigma^*_p = \mu/\sigma $. In words: \textit{our portfolio volatility should be equal to the portfolio Sharpe ratio}
+    \item The derivation so far assumed, unrealistically, a zero interest rate. With a safe asset yielding a certain risk-free return $R_f $, one period return is 
+    \begin{gather*}
+        fR + (1 - f)R_F
+    \end{gather*}
+    and 
+    \begin{gather*}
+        F^* = \frac{\mathbb{E}[R - R_F]}{\sigma^2}
+    \end{gather*}
+    We can still write 
+    \begin{gather*}
+        f^* = \frac{\mu}{\sigma^2}
+    \end{gather*}
+    by defining $\mu $ as the expected excess return
+\end{enumerate}
+\newpage 
+\section{The Kelly-Thorp criterion and changing market conditions}
+\begin{itemize}
+    \item Abstracting from transaction costs, the optimal strategy is myopic: 
+    \begin{gather*}
+        f^*_t = \frac{\mu_{t + 1 |t}}{\sigma^2_{t + 1|t}}
+    \end{gather*}
+    implying, 
+    \begin{gather*}
+        \sigma^*_{t + 1|t,p} = \mu_{t + 1|t}/\sigma_{t + 1|t}
+    \end{gather*}
+    where $\mu_{t + 1|t} $ is our estimate of exprected returns in the next period $t + 1 $ conditional on all information available up to time $t $, or $\mathbb{E}[R_{t + 1}|\Omega_t] $
+    \item Implication: if expected volatility $\sigma_{t + 1|t} $ doubles, our position $f^*_t $ must be cut in half if $\mu_{t + 1|t} $ also doubles, and by 75\% if $\mu_{t + 1|t} $ is constant 
+    \item Very big losses often come during periods of rising volatility, for managers who do not adjust their positions. 
+    \item Traders' adage ``cut your losses''. Emotionally hard to do 
+\end{itemize}
+
+The more leveraged you are (and the more nonlinear your exposure), the more important it is to adjust your position quickly
+
+\textbf{The Kelly-Thorp criterion and reaching for yield}
+\begin{itemize}
+    \item When real interest rates and, more generally, expected returns on all assets are low, many investors reach for yield, that is, take more risky positions to reach some target ER 
+    \item The Kelly-Thorp criterion recommends the opposite: we should take smaller (large) positions when ER are low (high)
+\end{itemize}
+\section{Fractional Kelly, half-Kelly}E
+Even the most passionate practitioners of the Kelly criterion argue in favor of fractional Kelly (setting $f = \alpha f^* $) for financial market investments, with $\alpha = 0.5 $ being considered a good solution. The motivations: 
+\begin{itemize}
+    \item Full Kelly implies a level of volatility that most people cannot stomach. And if a severe drawdown causes you to quit, then you will not reap the benefits of the full Kelly anyway. Most people don't know what they can tolerate until they are actually in a severe drawdown. 
+    \item Half Kelly reduces the volatility in half, but only reduces the expected log growth rate by roughly 25\%. Most like this trade-off 
+    \item The ER $\mu_{t + 1|t} $ is extremely difficult to estimate. Half Kelly can be interpreted as full Kelly with a more conservative estimate of $ \mu_{t + 1|t} $. Better under-bet slightly than over-bet, since overbetting reduces log returns while increasing volatility
+    \item If $\mu_{t + 1|t} $ and/or $\sigma_{t + 1|t} $ change frequently, transaction costs can become an issue. With smaller positions we don't need to update $f $ as often
+    \item The quadratic qpproximation is more accurate for half than full Kelly 
+\end{itemize}
+\end{document}

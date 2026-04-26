@@ -1,0 +1,8 @@
+\contentsline {section}{\numberline {1}Intro}{2}{section.1}%
+\contentsline {section}{\numberline {2}More general problem}{3}{section.2}%
+\contentsline {section}{\numberline {3}Properties of the Kelly criterion (assuming the edge is known)}{3}{section.3}%
+\contentsline {section}{\numberline {4}Fully general problem (still one risky asset)}{4}{section.4}%
+\contentsline {subsection}{\numberline {4.1}Approximate solution}{4}{subsection.4.1}%
+\contentsline {section}{\numberline {5}Comments, implications, extensions}{5}{section.5}%
+\contentsline {section}{\numberline {6}The Kelly-Thorp criterion and changing market conditions}{6}{section.6}%
+\contentsline {section}{\numberline {7}Fractional Kelly, half-Kelly}{6}{section.7}%

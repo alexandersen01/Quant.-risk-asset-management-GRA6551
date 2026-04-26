@@ -1,8 +1,8 @@
 # Fdb version 4
-["pdflatex"] 1769099781.66897 "/Users/jakobsverrealexandersen/Documents/Quant.-risk-asset-management-GRA6551/lectures/lec2/lec2.tex" "lec2.pdf" "lec2" 1769099782.28873 0
-  "/Users/jakobsverrealexandersen/Documents/Quant.-risk-asset-management-GRA6551/lectures/lec2/lec2.tex" 1769099780.89644 12267 e955d2a932459ea27859d024f4550474 ""
+["pdflatex"] 1773394957.03991 "/Users/jakobsverrealexandersen/Documents/Quant.-risk-asset-management-GRA6551/lectures/lec2/lec2.tex" "lec2.pdf" "lec2" 1773394957.85087 0
+  "/Users/jakobsverrealexandersen/Documents/Quant.-risk-asset-management-GRA6551/lectures/lec2/lec2.tex" 1773394955.69357 12267 18d2b55ef40209b05d8049ca4fa8ca49 ""
   "/Users/jakobsverrealexandersen/Library/Application" 1765462360.28431 58 5be58d25415c6b0826fe498532e200cf ""
-  "/Users/jakobsverrealexandersen/Library/Application Support/MiKTeX/texmfs/data/fonts/map/pdftex/pdftex.map" 1767867702.22625 83200 714e5c49571e26c699798bee0bf80c78 ""
+  "/Users/jakobsverrealexandersen/Library/Application Support/MiKTeX/texmfs/data/fonts/map/pdftex/pdftex.map" 1772096847.91448 85026 eb5c82127a8118f6880fc77f906c4b6b ""
   "/Users/jakobsverrealexandersen/Library/Application Support/MiKTeX/texmfs/data/fonts/pk/ljfour/jknappen/ec/dpi600/tcrm1000.pk" 1744540813.57998 11548 0b94a34568be8fa29753d7fc570ea10e ""
   "/Users/jakobsverrealexandersen/Library/Application Support/MiKTeX/texmfs/data/miktex/data/le/pdftex/pdflatex.fmt" 1744540792.33739 12053120 514daef0bf02ba4323c4635a48e46f13 ""
   "/Users/jakobsverrealexandersen/Library/Application Support/MiKTeX/texmfs/install/fonts/tfm/jknappen/ec/tcrm1000.tfm" 1744540108.1212 1436 c7f957a372ef2fbe93c0982f96625e12 ""
@@ -107,10 +107,10 @@
   "/Users/jakobsverrealexandersen/Library/Application Support/MiKTeX/texmfs/install/tex/latex/ulem/ulem.sty" 1747721892.52795 15682 94f55b803e160cf7fb6e4d77d07cfe1d ""
   "/Users/jakobsverrealexandersen/Library/Application Support/MiKTeX/texmfs/install/tex/latex/url/url.sty" 1744540147.5008 12796 8edb7d69a20b857904dd0ea757c14ec9 ""
   "image.png" 1769093322.92905 70709 171534ee6160ca35cf456af09e82eade ""
-  "lec2.aux" 1769099782.13709 1713 4aec32f8249e752d429004f2fc53fa07 "pdflatex"
-  "lec2.out" 1769099782.14309 2892 8672745825c00a93b16132c362ad5f72 "pdflatex"
-  "lec2.tex" 1769099780.89644 12267 e955d2a932459ea27859d024f4550474 ""
-  "lec2.toc" 1769099782.15179 1100 c7de4b48622e914c4d31b548ef831869 "pdflatex"
+  "lec2.aux" 1773394957.70857 1713 4aec32f8249e752d429004f2fc53fa07 "pdflatex"
+  "lec2.out" 1773394957.7105 2892 8672745825c00a93b16132c362ad5f72 "pdflatex"
+  "lec2.tex" 1773394955.69357 12267 18d2b55ef40209b05d8049ca4fa8ca49 ""
+  "lec2.toc" 1773394957.71235 1100 c7de4b48622e914c4d31b548ef831869 "pdflatex"
   (generated)
   "lec2.aux"
   "lec2.log"

@@ -54,11 +54,11 @@ Recall that $\mathbb{E}[R]\approx\exp\left(\mu + 0.5\sigma^2\right) - 1 $, exact
 
 The empirical evidence suggests that setting $\mathbb{E}[R] $ independent of $\sigma^2 $ is often a reasonable approximation within an asset class.
 \subsection{Some implications and examples}
-Wealth produced by a higher volatility portfolio (because of leverage or because invested in high-volatility assets) is more right-skewed. If we are looking at a single asset, and we are 100\% incested in that asset, then final wealth/initial wealth = final price/initial price (with no dividends, no fees, taxes etc), so we can look at prices as an example. 
+Wealth produced by a higher volatility portfolio (because of leverage or because invested in high-volatility assets) is more right-skewed. If we are looking at a single asset, and we are 100\% invested in that asset, then final wealth/initial wealth = final price/initial price (with no dividends, no fees, taxes etc), so we can look at prices as an example. 
 
 Let's look at the market-implied distribution one month ahead of a moderate volatility asset (TLT) and an extreme volatility asset (GME and RIOT blockchain).
 
-Merket-implied distribution are derived from option prices. They appear as histograms in these plots because only a finite number of strike prices is traded. 
+Market-implied distribution are derived from option prices. They appear as histograms in these plots because only a finite number of strike prices is traded. 
 \newpage 
 
 \begin{figure}[H]
@@ -83,7 +83,7 @@ Note: the plots reflect option prices and therefore $\mathbb{E}[R] = 0 $, implyi
 \begin{itemize}
     \item A high-volatility asset can produce large wealth very rapidly 
     \item However, the most likely outcome is that we lose money 
-    \item If we have many independent high-volatility assets, the same is true: most will lost money, some will produce great wealth
+    \item If we have many independent high-volatility assets, the same is true: most will lose money, some will produce great wealth
 \end{itemize}
 \subsection{Implications for definite contributions pensions}
 Because the variance grows linearly with the forecast horizon (assuming i.i.d. returns, which need not hold), 
@@ -111,7 +111,7 @@ Most investors don't really understand or appreciate the volatility drag. Make s
 \section{Leverage}
 \begin{itemize}
     \item One of the most important notions you will learn in this course is the importance of position sizing in a portfolio
-    \item Leverage amounts to borrowing money that you then invest in one or more assets. We assume that leverage is constant (a constant fraction of wealth). For our purposes, we assume that constnat leverage multiplies the return from our portfolio (here assumed just one asset) by a factor $I $, where $I = 1 $ is the standard case of being fully invested 
+    \item Leverage amounts to borrowing money that you then invest in one or more assets. We assume that leverage is constant (a constant fraction of wealth). For our purposes, we assume that constant leverage multiplies the return from our portfolio (here assumed just one asset) by a factor $I $, where $I = 1 $ is the standard case of being fully invested 
     \item \begin{gather*}
         R_I = I\times R
     \end{gather*}

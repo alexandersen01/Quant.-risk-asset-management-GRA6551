@@ -1,0 +1,232 @@
+\documentclass[10pt]{article}
+
+\usepackage{parskip}
+\usepackage[margin=1in]{geometry} 
+\usepackage{amsmath,amsthm,amssymb, graphicx, multicol, array}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{href-ul}
+ 
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+ 
+\newenvironment{problem}[2][Problem]{\begin{trivlist}
+\item[\hskip \labelsep {\bfseries #1}\hskip \labelsep {\bfseries #2.}]}{\end{trivlist}}
+
+\begin{document}
+ 
+\title{Univariate distributions: student-t, mixtures of normals}
+\author{Jakob Sverre Alexandersen\\
+GRA6551 Quantitative Risk and Asset Management\\
+Lecture 5}
+\maketitle
+
+\tableofcontents
+\newpage
+\section{Modeling thick tails and skewness in univariate returns}
+\begin{itemize}
+    \item Previous lesson: the empirical distributions of nearly all financial log returns have thicker tails than the Gaussian, and many are strongly skewed 
+    \item To compute most risk measures, these features should be modeled. 
+    \item Today mostly modeling the \textit{unconditional} distribution of (cumulative) log returns, e.g., $p_{t + 1} $ for one period returns
+    \item Typically we want to work with the \textit{conditional} distribution $p(r_{t + 1} | \Omega_t)$ to compute expected returns, VaR, ES etc., but we start simpler 
+    \item In practice this means that we work as if returns were i.i.d., whereas in reality they are not (volatility clustering being the most obvious dependence)
+    \item Working with univariate time series may also seem restrictive given that we are typically interested in a \textit{portfolio} VaR, ES, drawdowns, expected returns etc., but in fact we can often use univariate techniques even for multi-asset portfolios, especially for risk management
+\end{itemize}
+
+Our portfolio has $J $ assets. A vector of weights $\vec{w}$ is attached to each asset, so that portfolio returns are 
+\begin{gather*}
+    \underset{(1,1)}{R_{p,t}} = \sum_{i = 1}^{J}w_jR_{j, t} = \underset{(1, J)}{\vec{w}^\intercal}\underset{(J, 1)}{\vec{R}_t}
+\end{gather*}
+where $R_{j, t} $ is the return of asset $j $ in period $t $. We are interested in some property (std, VaR, $\mathbb{E}(R)$, etc.) of $R_{p, t}$, or its log, $r_{p, t} = \log(1 + R_{p, t})$. There are two approaches we can take: 
+\begin{enumerate}
+    \item Build a multivariate model (distribution) for the vector $\vec{R} $, and then infer the properties of $R_{p, t} $ from $\vec{w}^\intercal\vec{R}_t $. For example, the simplest model is a multivariate model normal 
+    \begin{gather*}
+        \vec{R}_t \sim MN\left(\vec{\mu}, \vec{\Sigma}\right)
+    \end{gather*}
+    which implies a univariate normal distribution for $R_{p, t} $
+    \begin{gather*}
+        R_{p, t} \sim N\left(\vec{w}^\intercal\vec{\mu}, \vec{w}^\intercal\vec{\Sigma}\vec{w}\right)
+    \end{gather*}
+    \item Collect time series data on each asset $\{R_1^{1 : T}, …, R_J^{1 : T}\} $ and form a synthetic time series of our portfolio $R_p^{1 : T} $, where $R_{p, t} = \sum_{j = 1}^{J}w_jR_{j, t} $. Then model $R_{p, t} $ or its log
+\end{enumerate}
+\newpage 
+\textbf{Example: the Ivy-League portfolio}
+\begin{itemize}
+    \item Simplified representation of the portfolio of large U.S. universities, as well as some large funds. 
+    \item Assets: 1) stock market, 2) bonds, 3) REIT (commercial real estate)
+    \item For simplicity, set $\vec{w} = \{1/3, 1/3, 1/3\} $
+\end{itemize}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{2026-02-05-11-09-53.png}
+\end{figure}
+\begin{center}
+    \begin{tabular}{|c|c|c|c|c|}
+        \hline 
+        From monthly returns & REIT & SP & bonds & portfolio\\\hline 
+        avg. annualized excess returns & 6.1 & 5.7 & 3.8 & 5.2\\\hline 
+        annualized std & 17.8 & 12.7 & 10.8 & 9.9\\\hline 
+        annualized Sharpe ratio & 0.34 & 0.45 & 0.35 & 0.53\\\hline 
+    \end{tabular}
+\end{center}
+\textbf{Correlation matrix:}
+\begin{center}
+    \begin{tabular}{|c|c|c|c|}
+        \hline 
+        & REIT & SP & bonds\\\hline
+        REIT & 1 & 0.49 & 0.15\\\hline 
+        SP & & 1 & 0.01\\\hline 
+    \end{tabular}
+\end{center}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{2026-02-05-11-12-40.png}
+\end{figure}
+\newpage 
+\textbf{Returns are not close to Gaussian: 1 month}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{2026-02-05-11-13-30.png}
+\end{figure}
+\textbf{QQ plots}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{2026-02-05-11-13-54.png}
+\end{figure}
+\newpage 
+\section{The student-t distribution}
+\begin{itemize}
+    \item A symmetric distribution with parameters $\mu $ (mean), $\sigma^2 $ (scale), $v $ (df: tail thickness)
+    \item Converges to the Gaussian for large $v $ (essentially the same for $v > 30 $). Thicker tails for lower $v $
+    \item Can be thought of generating from a Gaussian, by making the standard deviation a random variable, specifically
+    \begin{gather*}
+        t(0, 1, v) = N(0, 1)\times s\\ 
+        s = \sqrt{\frac{v}{\chi_v^2}}
+    \end{gather*} 
+    where $\chi_v^2 $ is a chi-square distributed r.v.
+\end{itemize}
+Random draws are also available. If we wanted to draw from $t(0, 1, v) $ from scratch, we would do it in two steps: 
+\begin{enumerate}
+    \item Draw from a $\chi_v^2 $. This in turn is done by drawing $v $ independent $x_i\sim N(0, 1) $ and computing $\sum_{i = 1}^{v}x_i^2 $
+    \item Draw from $N(0, s^2) $ where $s = \sqrt{\frac{v}{\chi_v^2}} $
+\end{enumerate}
+This is useful to understand how fat tails can be generated by randomizing the variance of a normal distribution. In fact, many symmetric distributions can be obtained this way (with different distributions for $s $)
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.6\textwidth]{2026-02-05-12-34-58.png}
+\end{figure}
+\begin{itemize}
+    \item for $v \le 2 $, the tails are so thick that the variance is not defined. The mad and the mean are defined for $v > 1 $. For $v = 1 $ even mean and mad are not defined. If $y\sim t(\mu, \sigma^2, v), \text{var}(y) = \sigma^2\frac{v}{v - 2} $
+    \item The pdf of a $t(0, 1, v) $ is 
+    \begin{gather*}
+        p(z) = \frac{\Gamma\left(\frac{v + 1}{v}\right)}{\sqrt{v\pi}\Gamma\left(\frac{v}{2}\right)}\left(1 + \frac{z^2}{v}\right)^{-\frac{v + 1}{2}}
+    \end{gather*}
+    where, for $\alpha $ integer, the gamma function is $\Gamma(\alpha) = (\alpha - 1)! $ (Notice that the gamma function does not require $\alpha $ to be an integer). Using $p(y) = p(z)\frac{\partial z}{\partial y} $, and $z = (y_i - \mu) / \sigma $, we obtain 
+    \begin{gather*}
+        p(y_i) = \frac{\Gamma\left(\frac{v + 1}{v}\right)}{\sqrt{v\pi}\Gamma\left(\frac{v}{2}\right)}\left(1 + \frac{\left((y_i - \mu) / \sigma\right)^2}{v}\right)^{-\frac{v + 1}{2}} \frac{1}{\sigma} = t\big((y_i - \mu) / \sigma, v\big)\frac{1}{\sigma}
+    \end{gather*}
+    where $t(x, v) $ is the density of a $t(0, 1, v) $ evaluated at $x $
+\end{itemize}
+\newpage
+\subsection{Regression with student-t errors}
+Consider a linear model, but instead of Gaussian errors (which lead to OLS), assume student-t errors. Then the model is 
+\begin{gather*}
+    y_i\sim t\left(\beta'x_i, \sigma^2, v\right)
+\end{gather*}
+and the pdf (which we can use for ML estimation) is 
+\begin{gather*}
+    p(y_i) = \frac{\Gamma\left(\frac{v + 1}{v}\right)}{\sqrt{v\pi}\Gamma\left(\frac{v}{2}\right)}\left(1 + \frac{\left((y_i - \beta'x_i) / \sigma\right)^2}{v}\right)^{-\frac{v + 1}{2}} \frac{1}{\sigma}\\
+    = t\big((y_i - \beta'x_i) / \sigma, v\big)\frac{1}{\sigma}
+\end{gather*}
+MLE can be initialized from OLS $\hat{\beta}_{\text{OLS}}, v = 8, \hat{\sigma}^2_{\text{OLS}}\frac{8 - 2}{8} $. Compared to OLS, the MLE is $\beta $ is less sensitive to outliers
+\subsection{Maximum likelihood estimation}
+\begin{itemize}
+    \item pdf available in closed-form, so writing down the log-likelihood is easy. Estimation very fast with modern software and hardware 
+    \item The fit (in terms of likelihood) will be much higher than for a Gaussian on most financial series
+    \item Even if the true distribution is actually Gaussian, the loss of efficiency from using a student-t is minimal (MLE will estimate high df and approximate the Gaussian arbitrarily well)
+    \item Recall that in MLE the variance matrix of the parameter vector $\theta $ is approximated by the inverse of the \textit{observed information matrix} (which is minus the Hessian of the log-likelihood)
+    \begin{gather*}
+        \text{VCV}(\theta_{\text{ML}}) \approx \left(\hat{\vec{I}}(\theta_{\text{ML}})\right)^{-1} = \left(-\sum_{i = 1}^{n}\frac{\partial^2I(\theta_{\text{ML} ; y_i})}{\partial\theta_{\text{ML}\partial\theta_{\text{ML}}'}}\right)^{-1}
+    \end{gather*}
+    \item ML can cause some numerical problems if $\hat{v} $ is high. The ``problem'' is mitigated (but not always solved) by running MLE wrt $\log(v)\text{ and }\log(\sigma^2) $. The numerical problem is that the log-likelihood is extremely flat in $v \text{ for } v > 30 $ or so: the pdf is essentially identical at $v = 50, 100, 500 $, etc. For most practical applications (e.g., computing VaR, ES, etc.) this does not matter, but the Hessian is ill-behaved (the second derivative is close to zero, so its inverse can approach infinity), and trying to compute $\text{VCV}(\theta_{\text{ML}}) $ can result in nonsense (negative variances, infinite numbers), even more so with numerical derivatives
+\end{itemize}
+\newpage 
+\textbf{Log-likelihood with $\mu\text{ and }\sigma^2 $ at their ML value, and changing $v $ around the ML}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{2026-02-05-13-08-12.png}
+\end{figure}
+\begin{itemize}
+    \item The ill-behavior of the Hessian is not a problem with the model, but with the MLE assumption that the log-likelihood is approximately Gaussian in $v $. This is true asymptotically, but the asymptotic can be VERY slow to kick in for large $v $. 
+    \item Still, it can freak some people out to find infinite or negative variances...
+    \item Using $\log(v) $ in estimation is an improvement 
+    \item In financial data, $\hat{v} $ is typically fairly low so the problem is not that common, but make sure to initialize the optimization from a lowish value of $v $, say 6-8, NOT 20-40
+\end{itemize}
+\newpage 
+\section{Mixtures of signals}
+The t distribution can generate very fat tails but we must be aware of its limitations: 
+\begin{enumerate}
+    \item It cannot model skewness 
+    \item It assumes that the same process generates the tails as well as the bulk of the distribution. Some consider this assumption too restrictive and prefer to think of extreme events as generated by a different process. 
+\end{enumerate}
+One way to move past both limitations is by using \textit{mixtures}. We will consider only very simple mixtures, with two components, and start with the simplest case, a mixture of two univariate Gaussians 
+
+A mixture of two univariate normals is defined by 5 parameters:
+\begin{center}
+    \begin{tabular}{|c|c|}
+        \hline 
+        $\mu_1 $ & mean of the first component \\\hline 
+        $\sigma_1^2 $ & variance of the first component\\\hline
+        $\mu_2 $ & mean of the second component \\\hline 
+        $\sigma_2^2 $ & variance of the second component\\\hline
+        $\pi $ & probability of the first component\\\hline 
+    \end{tabular}
+\end{center}
+The pdf is:
+\begin{gather*}
+    \pi N(\mu_1, \sigma^2_1) + (1 - \pi)N(\mu_2, \sigma^2_2)
+\end{gather*}
+where $N(\mu, \sigma^2) $ is the Gaussian density 
+
+To generate draws from a mixture of two normals, we draw $y $ from the first component $N(\mu_1, \sigma^2_1) $ with probability $\pi $, and otherwise for $N(\mu_2, \sigma^2_2) $
+
+\textbf{A mixture of normals with $\mu_2 = \mu_1 $ always has kurtosis $> 3 $}
+
+Here $\mu_1 = \mu_2 = 0, \quad\sigma^2_1 = 1, \sigma^2_2 = 3, \quad\pi = 0.7 $
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{2026-02-05-13-28-31.png}
+\end{figure}
+\newpage 
+\textbf{Useful to model skew similar to financial data: a ``good state'' component with high mean and low variance, and a lower-probability ``bad state'' component with low mean and high variance}
+Here $\mu_1 = \mu_2 = -1.5, \quad\sigma^2_1 = 1, \sigma^2_2 = 2, \quad\pi = 0.7 $
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{2026-02-05-13-29-42.png}
+\end{figure}
+\subsection{MLE of mixtures with signals}
+\begin{itemize}
+    \item The likelihood is easily available in closed-form (same as the pdf). For two normals $\pi N(\mu_1, \sigma^2_1) + (1 - \pi)N(\mu_2, \sigma^2_2) $ it's recommended to estimate wrt $\log\left(\sigma^2_1\right), \log\big(\pi / (1 - \pi)\big) $, which are always positive and better behaved. 
+    \item The estimation of mixture models is a broad topic (with many especially-designed alhorithms). For our purposes, the ``brute force'' methods (standard maximizer, numerical derivatives) is sufficient. 
+    \item Estimation of mixture models by ML can be tricky: i) the likelihood is often multi-model, so standard maximizers may not converge to the global mode, ii) if a component is redundant (not needed) or if the starting value is poor, the likelihood can converge to a degenerate solution with, say, $\mu_2 = y_i $ (where $y_i $ is any one observation), and $\sigma^2_2 \to 0 $. If this happens regardless of the starting value, a good solution is to ``prune'' one component: in our case, we would estimate a Gaussian.
+\end{itemize}
+\subsection{Finite mixtures of signals}
+\begin{itemize}
+    \item It is possible to estimate mixtures with more than two components. For instance, the pdf of a mixture of 3 normals is 
+    \begin{gather*}
+        \pi_1 N(\mu_1, \sigma^2_1) + \pi_2N(\mu_2, \sigma^2_2) + (1 - \pi_1 - \pi_2)N(\mu_3, \sigma^2_3)
+    \end{gather*}
+    \item Mixtures of normals with sufficiently many components can approximate any continuous distributions, including multimodal distributions. 
+    \item Very popular in both univariate and multivariate settings, in statistics and ML. Very efficient methods are available for MLE of mixtures of normals (univariate and multivariate)
+    \item For financial data displaying both skewness and fat tails, several components may be needed 
+\end{itemize}
+\newpage 
+\textbf{A mixture of 3 normals captures skewness and fat tails}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{2026-02-05-13-40-05.png}
+\end{figure}
+
+\end{document}

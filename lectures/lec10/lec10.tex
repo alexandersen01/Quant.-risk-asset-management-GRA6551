@@ -1,0 +1,134 @@
+\documentclass[10pt]{article}
+
+\usepackage{parskip}
+\usepackage[margin=1in]{geometry} 
+\usepackage{amsmath,amsthm,amssymb, graphicx, multicol, array}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{href-ul}
+ 
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+ 
+\newenvironment{problem}[2][Problem]{\begin{trivlist}
+\item[\hskip \labelsep {\bfseries #1}\hskip \labelsep {\bfseries #2.}]}{\end{trivlist}}
+
+\begin{document}
+ 
+\title{Multivariate facts of financial returns\\and modeling multivariate distributions}
+\author{Jakob Sverre Alexandersen\\
+GRA6551 Quantitative Risk and Asset Management\\
+Lecture 10}
+\maketitle
+
+\tableofcontents
+\newpage
+\section{Multivariate facts and models}
+\begin{itemize}
+    \item It is common to estimate risk measures on a portfolio of assets by modeling the multivariate distributions of the $(J, 1) $ asset vector $R_t $ and then inferring the distribution of $w_t^\top R_{t + 1} $, where $ w $ is a $(J, 1) $ vector of portfolio weights
+    \item We have seen that an easier alternative is to model the univariate distribution of $w_t^\top R_{t + 1} $ directly. This distribution depends on $w $, so we need to estimate a new model any time $ w $ changes 
+    \item The first approach is most practical when $ w $ is not given byt must be chose to optimize some criterion, as in mean-variance optimization
+\end{itemize}
+\section{Some stylized facts of multivariate financial time series}
+\begin{enumerate}
+    \item Cross-predictability if first moments is very low: 
+    \begin{gather*}
+        \mathbb{E}[R_{i, t}|R_{j, t - 1}]\approx \mathbb{E}[R_{i, t}]
+    \end{gather*}
+    \item Contemporaneous correlations can be high, and do not appear stable 
+    \item Contemporaneous and lagged correlation of second moments is typically high. High (low) volatility in one asset is typically associated with high (low) volatility in other assets, often even if the contemporaneous correlation is low. e.g., if stocks and bonds have low correlation, but their volatilities have fairly high correlation
+    \item Correlations as measured by recent returns appear to increase in times of stress/crisis. One explanation is in terms of ``liquidity spirals'': financing for borrowing/leveraginf dries up, forcing funds to de-lever by selling any asset with a liquid market. 
+\end{enumerate}
+\section{Multivariate normal}
+We'll write $R\sim \text{MN}(\mu, V) $ or simply $R\sim N(\mu, V) $, where $\mu \text{ is }(J, 1) \text{ and } V\text{ is }(J, J) $. The marginal distributions are also Gaussian, 
+\begin{gather*}
+    R_i\sim N([\mu]_i, [V]_{i, i}),
+\end{gather*}
+where $[V]_{i, i} $ is the $i $-th column element of the matrix $V $. The off-diagonal elements give the covariances, 
+\begin{gather*}
+    [V]_{i, i} = \text{cov}(R_i, R_j)
+\end{gather*}
+and linear combinations are Gaussian
+\begin{gather*}
+    w^\top R\sim N(w^\top \mu, w^\top Vw)
+\end{gather*}
+This is very convenient to estimate since sample moments are also maximum likelihood estimates (as for the univariate). Generally a very poor assumption, especially at short horizons for returns that have not been divided by their time-varying volatility.
+\newpage 
+\section{Multivariate $t $}
+We'll write $R\sim Mt(\mu, V, v) $, or simply $R\sim t(\mu, V, v) $. Notice that $v $ is a scalar: all series have the same shape. The multivariate $t $ can be written as a micture of multivariate normals: 
+\begin{gather*}
+    R_t = \mu + Ax_t\times s_t\\
+    x_t\sim \text{MN}(0, I)\\
+    s = \sqrt{\frac{v}{\chi_v^2}}
+\end{gather*}
+Importantly, the mixing rv $s_t $ is a scalar shared by all variables. This implies, that if time $t $ is a calm period ($s_t $ is small) for one variable, it is a calm period for all variables. Consequently, uncorrelated variables are not independent. This fits well with stylized fact 3.
+
+Analogously to the univariate distribution, the multivariate $t $ is symmetric, so $\mathbb{E}[R_t] = \mu $, and the variance matrix is given by $\text{VCV}(R_t) = V\frac{v}{v-2} $.
+
+Linear combinations of multivariate $t $ with $v $ dof are univariate $t $ with $v $ dof 
+\begin{gather*}
+    w^\top R\sim t\left(w^\top \mu, w^\top Vw, v\right)
+\end{gather*}
+This is due to the assumption, in the multivariate $ t $, that the mixing random variable $s_t $ is common to all elements of $R $ (not true of independent student t). 
+
+``Brute-force'' maximization by a general (BFGS) maximizer will quickly run into problems due to the large number of parameters. MLE is typically done by a specialized algo known as the EM algorithm, which we will not cover. 
+
+A rough estimation for risk-mangement purposes is as follows: 
+\begin{enumerate}
+    \item Estimate $\mu \text{ and } V $ as if estimating a normal 
+    \item For a given $v $, multiply $\hat{V} $ obtained in step 1 by $\frac{\hat{v} - 2}{\hat{v}} $ to obtain a new estimate of $\hat{V} $. The multivariate $t $ likelihood for observations $R_1, \dots, R_T $ can now be evaluated at $R\sim Mt(\hat{\mu}, \hat{V}, v) $. Choose the value of $v $ that maximizes the log-likelihood. 
+\end{enumerate}
+
+Multivariate modeling is much harder than univariate modeling and typically requires strong assumptinos. For example, in the multivariate student t, all assets are symmetric and share the same $v $. Even in the simplest model, the normal, the covariance matrix $V $ is $(J, J) $, so the number of parameters increases quadratically with $J $. In more complex models, the number of parameters can grow even more rapidly, complicating estimation considerably. 
+
+Mixtures of multivariate normals and of multivariate $ t $ are more difficult to estimate than in the univariate case (we will not do it in class), but no more difficult to simulate from. Multivariate mixtures are defined analogously to univariate mixtures. In a mixture of two multivariate normals, we define the vectors $\mu_1, \mu_2 $, the matrices $V_1, V_2 \text{ and a scalar } \pi $, the probability of drawing from the first component. To generate draws from a mixture of two multivariate normals, we draw $R $ from the first component $\text{MN}(\mu_1, V_1) $ with probability $\pi $, and otherwise from the second component $\text{MN}(\mu_2, V_2) $.
+\newpage 
+\section{Modeling ``increasing correlations in time of stress'', and exploring its consequences}
+\begin{itemize}
+    \item It is widely agreed (and easily estimated) that correlations (as measures using a recent window of observations) increase in times of stress/crisis/recession
+    \item The implications for the distribution of portfolio returns are not nearly as well understood. Let's explore them with a simple model: a mixture of 3 multivariate normals, with 3 states (normal, bad, very bad): 
+    \begin{align*}
+        &\pi_1 = 0.7,\,\pi_2 = 0.2,\,\pi_3 = 1 - \pi_1 - \pi_2 = 0.1\\
+        &\text{diag}(V_1) = \text{diag}(V_2) = \text{diag}(V_3) = 1,\\
+        &\text{off-diagonal elemnts of } V_1 \text{ all set to } \rho_1 = 0.3\\
+        &\text{off-diagonal elemnts of } V_2 \text{ all set to } \rho_2 = 0.6\\
+        &\text{off-diagonal elemnts of } V_3 \text{ all set to } \rho_3 = 0.9
+    \end{align*}
+\end{itemize}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{2026-04-16-15-31-51.png}
+\end{figure}
+\newpage 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{2026-04-16-15-32-06.png}
+\end{figure}
+\textbf{Slightly less stylized model}
+\begin{itemize}
+    \item The model above assumed individual stock returns are normal. That is a poor assumption. We now assume that stock returns are log-normal -- that is, that log-returns are normal. This is still poor (student-t would be better), but enough to make an interesting point 
+    \item We now draw $r = \log(1 + R) $ from a mixture of normals, $\text{MN}(\mu_1, V_1) $. We then take exponent of each draw of $r $ to obtain $R = \exp(r) - 1 $. Finally, we compute portfolio returns as $w^\top R $ and portfolio log retuns as $\log\left(w^\top R\right)$
+    \item Change calibration slightly, to check robustness: $\mu_1 = 0.05\times 0.5 \times 1,\, \mu_2 = -0.05\times 0.5\times 1,\,\mu_3 = -0.05\times 1.5\times 1,\, J = 500 $, equal weights, $\rho_1 = 0.2,\, \rho_2 = 0.4,\,\rho_3 = 0.8 $. 
+    \item Now individual stock retuns are roughly symmetric (no skew at all), while portfolio returns are highly skewed
+\end{itemize}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{2026-04-16-15-36-30.png}
+\end{figure}
+\textbf{Comments}
+\begin{enumerate}
+    \item Local correlations increasing in some periods generate thicker tails in portfolio returns 
+    \item If local correlations increase in bad periods, this will tend to translate a modest skew in univariate log-returns into a large skew in portfolio returns 
+    \item Relevant for most assets, including bank loans 
+    \item A multivariate normal or even a multivariate t would miss this effect and produce too thin portfolio tails
+\end{enumerate}
+\section{Model mis-specification and VaR}
+\begin{itemize}
+    \item From the last simulation, compare portfolios VaR(0.99) for 3 models: 1) correct model and parameters, 2) multivariate normal estimated on a large representative sample, 3) multivariate normal estimated in a ``good time'' only period
+    \item Model 2 has the correct estimate of $\text{std}(R_p) $ but it does not model the skew. VaR(0.99) is estimated at -2.06. The correct VaR is -2.75 
+    \item Model 3, however, has VaR(0.99) = -0.78, less than a third of the correct value. Reducing $\rho_1 $ or increasing $J $, these results can be made even stronger. 
+\end{itemize}
+read An Introduction to Factors, and the two related papers
+\end{document}

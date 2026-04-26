@@ -1,0 +1,238 @@
+\documentclass[10pt]{article}
+
+\usepackage{parskip}
+\usepackage[margin=1in]{geometry} 
+\usepackage{amsmath,amsthm,amssymb, graphicx, multicol, array}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{href-ul}
+ 
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\E}{\mathbb{E}}
+ 
+\newenvironment{problem}[2][Problem]{\begin{trivlist}
+\item[\hskip \labelsep {\bfseries #1}\hskip \labelsep {\bfseries #2.}]}{\end{trivlist}}
+
+\begin{document}
+ 
+\title{Final 2025 -- Proposed Full Solution}
+\author{Jakob Sverre Alexandersen\\
+GRA6551 Quantitative Risk and Asset Management}
+\maketitle
+
+\textbf{1.} Prove that the minimum variance portfolio (MVP) cannot be equivalent to the mean-variance optimal portfolio (MV) if different assets do not have the same expected return. (Hint: a counter-example is sufficient.)
+
+\textbf{Solution.} It suffices to construct one situation in which the two portfolios differ. Suppose the covariance matrix is $\Sigma = \sigma^2 I$, so that all assets are uncorrelated and have the same variance $\sigma^2$. 
+
+The MVP solves $\min_w w^\top \Sigma w$ subject to $\mathbf{1}^\top w = 1$. With $\Sigma = \sigma^2 I$, the first-order conditions give equal weights:
+\begin{gather*}
+    w_i^{\text{MVP}} = \frac{1}{N}.
+\end{gather*}
+Crucially, the MVP weights do \textbf{not} depend on expected returns at all. 
+
+The mean-variance (tangency / Kelly-style) portfolio in the unconstrained case has weights proportional to $\Sigma^{-1}\E[R]$, which under $\Sigma = \sigma^2 I$ gives 
+\begin{gather*}
+    w_i^{\text{MV}} \propto \frac{\E[R_i]}{\sigma^2}.
+\end{gather*}
+So the MV weights are proportional to the expected returns. The two are equivalent only if all $\E[R_i]$ are identical. 
+
+\textbf{Concrete counter-example.} Take $N=2$, $\sigma^2 = 1$, $\E[R_1] = 0.05,\;\E[R_2] = 0.10$. Then $w^{\text{MVP}} = (0.5,\,0.5)$, but $w^{\text{MV}} \propto (0.05,\,0.10) = (1/3,\,2/3)$ after normalization. These are different, so MVP $\neq$ MV. \qed
+
+\textbf{Common mistakes (per the suggested solution):} confusing minimum variance with volatility targeting, or claiming the MVP of two uncorrelated assets allocates everything to the lower-variance asset. With identical variances the MVP is simply equal-weight; with different variances it allocates inversely to variance, never $100\%$ to one asset.
+
+\textbf{2.} Suppose that a risky asset has $P_T = P_0$ after $T$ periods. How is it possible for an allocation to this asset to produce strictly positive average log returns (and hence final wealth)? What range of values could this allocation take?
+
+\textbf{Solution.} Since $P_T = P_0$, the average (per-period) log return of the asset itself is exactly zero:
+\begin{gather*}
+    \bar{r} = \frac{1}{T}\sum_{t=1}^T \log\!\left(\tfrac{P_t}{P_{t-1}}\right) = \frac{1}{T}\log\!\left(\tfrac{P_T}{P_0}\right) = 0.
+\end{gather*}
+The asset is risky, so $\sigma^2 > 0$. By the log-normal relationship between arithmetic and log returns, 
+\begin{gather*}
+    \bar{R} \approx \bar{r} + \tfrac{1}{2}\sigma^2 = \tfrac{1}{2}\sigma^2 > 0.
+\end{gather*}
+So although buy-and-hold yields nothing, the asset has a positive average arithmetic return -- there is volatility to be ``pumped.''
+
+Now suppose we keep a constant fraction $l$ of wealth in the asset and rebalance every period. The portfolio's average arithmetic return is $l\bar{R} = l \cdot \tfrac{1}{2}\sigma^2$, and its variance is $l^2\sigma^2$. So the portfolio's average log return is
+\begin{gather*}
+    \bar{r}_p \approx l\bar{R} - \tfrac{1}{2}l^2\sigma^2 = \tfrac{1}{2}\sigma^2 \big(l - l^2\big) = \tfrac{1}{2}\sigma^2 \, l(1-l).
+\end{gather*}
+
+This is strictly positive for $0 < l < 1$, with maximum at $l = 1/2$. Intuitively: at $l=0$ we hold nothing; at $l=1$ we just hold the asset and earn its zero log return. In between, constant rebalancing forces us to ``buy low, sell high'' as the asset oscillates -- this is the volatility pumping / Shannon's demon effect.
+
+\textbf{Range:} $l \in (0, 1)$ produces strictly positive expected log return and hence strictly positive expected final wealth.
+
+\textbf{3.} (i) Describe the two-stage approach to computing VaR and ES, first in general terms, then with the specific choices we made in this course. (ii) What are some advantages of this approach?
+
+\textbf{Solution (i).} Raw financial returns are not i.i.d.: they exhibit volatility clustering. If we modelled the unconditional return distribution we would get an answer like ``on an average day the worst 1\% loss looks like $X$,'' ignoring whether today is calm or turbulent. What we actually want is the \emph{conditional} distribution given today's information set.
+
+The two-stage approach splits the problem into two easier sub-problems:
+\begin{itemize}
+    \item \textbf{Stage 1 -- Volatility model.} Forecast next period's conditional volatility $\hat{\sigma}_{t+1}$.
+    \item \textbf{Stage 2 -- Distribution of standardized returns.} Standardize past returns by their conditional volatility, $z_t = r_t / \hat{\sigma}_t$, and fit a distribution to those (more nearly i.i.d.) standardized residuals. 
+\end{itemize}
+Then 
+\begin{gather*}
+    \mathrm{VaR}_{\alpha,t+1} = \hat{\sigma}_{t+1} \cdot q_\alpha(z), \qquad \mathrm{ES}_{\alpha,t+1} = \hat{\sigma}_{t+1} \cdot \E[z \mid z \le q_\alpha(z)],
+\end{gather*}
+where $q_\alpha$ is the $\alpha$-quantile of the fitted distribution of $z$.
+
+\textbf{Specific choices in this course.} For Stage 1 we used either (a) the VIX, when modelling the S\&P 500 -- giving a market-implied, forward-looking volatility forecast -- or (b) exponential smoothing of past squared returns. For Stage 2 we fitted a \textbf{mixture of two Student-$t$ distributions} to the standardized returns. The two components capture a ``good'' regime (high mean, low variance) and a ``bad'' regime (low mean, high variance), which together generate both fat tails and skewness.
+
+\textbf{Solution (ii). Advantages.}
+\begin{itemize}
+    \item For VaR/ES, getting the \emph{tails} right is what matters. Decoupling volatility from shape lets us put serious effort into the tail-fitting step instead of forcing both into a single, restrictive model (e.g.\ Gaussian GARCH).
+    \item Modular: stages can be improved independently. We can swap exponential smoothing for the VIX or for a GARCH variance, without touching the distribution.
+    \item Robust: standardized residuals are much closer to i.i.d.\ than raw returns, so the distributional fit is more reliable and stable across regimes.
+\end{itemize}
+
+\textbf{4.} (i) Derive the second-order approximation to the Kelly criterion for the single-asset case. (ii) When is this approximation accurate?
+
+\textbf{Solution (i).} Let $f$ be the fraction of wealth invested in the risky asset (with gross return $1+R$, $R$ random) and $1-f$ in the risk-free asset (gross return $1+r_f$). Per-period wealth growth is
+\begin{gather*}
+    1 + R_p = (1-f)(1+r_f) + f(1+R) = 1 + r_f + f(R - r_f).
+\end{gather*}
+Kelly maximizes the expected log of wealth growth:
+\begin{gather*}
+    g(f) = \E\!\left[\log\!\big(1 + r_f + f(R - r_f)\big)\right].
+\end{gather*}
+Let $X = R - r_f$ be the excess return, with $\E[X] = \mu_e$ and $\mathrm{Var}(X) = \sigma^2$. Take a second-order Taylor expansion of $\log(1+y)$ around $y_0 = r_f$ in $y = r_f + fX$ (treating $r_f$ as small relative to dispersion, or absorbing it):
+\begin{gather*}
+    \log(1 + r_f + fX) \approx \log(1+r_f) + \frac{fX}{1+r_f} - \frac{1}{2}\frac{f^2 X^2}{(1+r_f)^2}.
+\end{gather*}
+Taking expectations and ignoring higher-order terms (or, equivalently, working in continuously compounded terms where $r_f$ is small):
+\begin{gather*}
+    g(f) \approx \log(1+r_f) + f\,\mu_e - \tfrac{1}{2}f^2\big(\mu_e^2 + \sigma^2\big) \approx r_f + f\mu_e - \tfrac{1}{2}f^2 \sigma^2,
+\end{gather*}
+where in the last step we used $\E[X^2] = \mu_e^2 + \sigma^2 \approx \sigma^2$ (since for short horizons the squared mean is small relative to variance). 
+
+Maximizing over $f$:
+\begin{gather*}
+    \frac{\partial g}{\partial f} = \mu_e - f\sigma^2 = 0 \quad\Longrightarrow\quad \boxed{\,f^\star = \frac{\mu_e}{\sigma^2} = \frac{\E[R] - r_f}{\sigma^2}.\,}
+\end{gather*}
+This is the classical second-order (``Markowitz/Merton'') Kelly fraction. The corresponding maximized expected log return is
+\begin{gather*}
+    g(f^\star) \approx r_f + \tfrac{1}{2}\frac{\mu_e^2}{\sigma^2} = r_f + \tfrac{1}{2}\,\mathrm{SR}^2,
+\end{gather*}
+i.e.\ half the squared Sharpe ratio above the risk-free rate.
+
+\textbf{Solution (ii). When is it accurate?} The approximation drops cubic and higher terms in $fX$. It is accurate when:
+\begin{itemize}
+    \item The per-period returns are \emph{small} (short horizon, e.g.\ daily/weekly), so $|fX| \ll 1$ and Taylor truncation errors are negligible.
+    \item The return distribution has thin tails / low skewness and kurtosis, so $\E[X^3]$ and $\E[X^4]$ contributions are small.
+    \item The Kelly fraction $f^\star$ itself is moderate (not extreme leverage), again keeping $|fX|$ small.
+\end{itemize}
+Equivalently, it is accurate when the log-normal / quadratic-utility approximation to log wealth holds well -- i.e.\ when higher cumulants of the return distribution are unimportant relative to mean and variance. It \emph{breaks down} for long horizons, fat-tailed distributions, or highly leveraged positions, where the curvature of $\log(\cdot)$ in the tails matters and one must use the full Kelly objective.
+
+\textbf{5.} (i) What is a factor model for returns? When is it used? Write down the main equations. (ii) How can it be used to compute the VaR of a portfolio?
+
+\textbf{Solution (i).} A factor model decomposes asset returns into a small number of common (systematic) drivers plus an asset-specific (idiosyncratic) noise. For $J$ assets and $K \ll J$ factors $f_t = (f_{1t},\dots,f_{Kt})^\top$:
+\begin{gather*}
+    R_{it} = \alpha_i + \beta_i^\top f_t + \varepsilon_{it}, \qquad i = 1,\dots,J,
+\end{gather*}
+with $\E[\varepsilon_{it}]=0$, $\mathrm{Cov}(\varepsilon_{it},f_t) = 0$, and (typically) $\mathrm{Cov}(\varepsilon_{it},\varepsilon_{jt}) = 0$ for $i\neq j$. In matrix form $R_t = \alpha + B f_t + \varepsilon_t$, where $B$ is $J\times K$ and stacks the loadings $\beta_i^\top$.
+
+\textbf{When is it used?} Whenever we need a parsimonious model of the joint distribution of many assets: (a) for risk attribution -- decomposing portfolio risk into factor and idiosyncratic contributions; (b) for dimensionality reduction so that the covariance matrix is invertible and well-behaved; (c) for hedging / building factor-mimicking portfolios; (d) for asset pricing (CAPM, Fama-French).
+
+The model implies a structured covariance matrix:
+\begin{gather*}
+    V := \mathrm{Cov}(R_t) = B\, \Sigma_f\, B^\top + \Sigma_\varepsilon,
+\end{gather*}
+where $\Sigma_f = \mathrm{Cov}(f_t)$ ($K\times K$) and $\Sigma_\varepsilon$ is diagonal ($J\times J$). Instead of estimating $J(J+1)/2$ free covariance entries we estimate only $JK + K(K+1)/2 + J$, so $V$ is much better conditioned -- particularly important when we will invert it.
+
+\textbf{Solution (ii). Computing portfolio VaR.} For weights $w$ the portfolio variance is
+\begin{gather*}
+    \sigma_p^2 = w^\top V w = w^\top B \Sigma_f B^\top w + w^\top \Sigma_\varepsilon w = (B^\top w)^\top \Sigma_f (B^\top w) + \sum_i w_i^2 \sigma_{\varepsilon_i}^2.
+\end{gather*}
+The first term is the systematic (factor) risk; $B^\top w$ is the portfolio's vector of factor exposures. The second term is the idiosyncratic risk, which diversifies away as $J$ grows.
+
+To get a VaR we additionally need a distributional assumption. The simplest is conditional normality: $R_p \sim \mathcal{N}(\mu_p,\sigma_p^2)$, so
+\begin{gather*}
+    \mathrm{VaR}_\alpha = -(\mu_p + \sigma_p\, \Phi^{-1}(1-\alpha)).
+\end{gather*}
+For fatter tails one assumes a Student-$t$ or a mixture of $t$'s on the standardized portfolio return; the structure $w^\top V w$ for the variance (built via the factor model) is unchanged. The factor model is crucial because it makes the covariance matrix $V$ that drives this calculation stable in high dimensions.
+
+\textbf{6.} The risk-free rate is $2\%$, and there is one risky asset with expected total return $6\%$ and volatility $20\%$ (annualized). (i) What is the full Kelly allocation to the risky asset? And to the risk-free asset? (ii) What is the portfolio expected excess log return?
+
+\textbf{Solution (i).} The expected excess return is $\mu_e = 0.06 - 0.02 = 0.04$. The full Kelly fraction in the risky asset is
+\begin{gather*}
+    f^\star = \frac{\E[R] - r_f}{\sigma^2} = \frac{0.04}{0.20^2} = \frac{0.04}{0.04} = 1.
+\end{gather*}
+So $\boxed{100\%}$ in the risky asset and $\boxed{0\%}$ in the risk-free asset (no leverage, no cash buffer).
+
+Equivalently, the Kelly portfolio targets a volatility equal to the Sharpe ratio of the risky asset, $\mathrm{SR} = 0.04/0.20 = 0.20 = 20\%$. Since the risky asset itself has $20\%$ vol, full investment in it exactly hits the Kelly volatility target.
+
+\textbf{Solution (ii). Expected excess log return.} Using $\bar{r}_p \approx \bar{R}_p - \tfrac{1}{2}\sigma_p^2$ on the excess return ($\mu_e = 0.04$, $\sigma = 0.20$):
+\begin{gather*}
+    \E[r_p - r_f] \approx 0.04 - \tfrac{1}{2}(0.20)^2 = 0.04 - 0.02 = \boxed{0.02 = 2\%.}
+\end{gather*}
+This matches the general full-Kelly result $g^\star - r_f = \tfrac{1}{2}\mathrm{SR}^2 = \tfrac{1}{2}(0.2)^2 = 0.02$.
+
+\textbf{7.} The market has volatility $20\%$ and risk premium $4\%$. A gifted investor has twice the Sharpe ratio of the market and her volatility is also $20\%$. How many years would it take in expectation for an observer to conclude that this manager beats the market with a $t$-statistic of $2$?
+
+\textbf{Solution.} The market's Sharpe ratio is $\mathrm{SR}_M = 0.04/0.20 = 0.20$. The manager has $\mathrm{SR}_F = 0.40$, so her expected excess return is $\mu_F = 0.40 \times 0.20 = 0.08 = 8\%$. The manager's alpha (excess over the market) is therefore
+\begin{gather*}
+    \alpha = \mu_F - \mu_M = 0.08 - 0.04 = 0.04.
+\end{gather*}
+Assume tracking-error volatility is also $\sigma = 0.20$ (volatility of her excess-over-market series). Over $T$ years, the standard error of the average annual return is $\sigma/\sqrt{T}$, so the $t$-statistic is
+\begin{gather*}
+    t \;=\; \frac{\alpha}{\sigma/\sqrt{T}} \;=\; \frac{0.04}{0.20/\sqrt{T}} \;=\; 0.20\sqrt{T}.
+\end{gather*}
+Setting $t = 2$:
+\begin{gather*}
+    \sqrt{T} = \frac{2}{0.20} = 10 \quad\Longrightarrow\quad \boxed{T = 100 \text{ years}.}
+\end{gather*}
+\textbf{Punchline.} Even a manager who is \emph{twice as good as the market} needs around a century of track record before an observer can statistically distinguish her from luck at the conventional $t=2$ threshold. This is the core illustration of why measuring skill from realized returns alone is so hard.
+
+\textbf{8.} (i) Provide a formal definition of Value-at-Risk and Expected Shortfall, then illustrate the concepts using plots. (ii) Discuss the need to use conditional distribution of returns.
+
+\textbf{Solution (i). Formal definitions.} Let $L$ denote the (random) loss over the chosen horizon (so $L = -R \cdot \text{Wealth}$, or just $L=-R$ for return-VaR). Let $\alpha \in (0,1)$ be the confidence level.
+
+\textbf{Value-at-Risk:} The smallest loss threshold such that the probability of exceeding it is at most $1-\alpha$:
+\begin{gather*}
+    \mathrm{VaR}_\alpha(L) = \inf\{ x \in \mathbb{R} : \Pr(L > x) \le 1-\alpha \} = F_L^{-1}(\alpha),
+\end{gather*}
+i.e.\ VaR is the $\alpha$-quantile of the loss distribution. With probability $\alpha$, the loss does \textbf{not} exceed $\mathrm{VaR}_\alpha$.
+
+\textbf{Expected Shortfall:} The expected loss conditional on being in the bad tail:
+\begin{gather*}
+    \mathrm{ES}_\alpha(L) = \E[L \mid L \ge \mathrm{VaR}_\alpha(L)] = \frac{1}{1-\alpha}\int_\alpha^1 \mathrm{VaR}_u(L)\, du.
+\end{gather*}
+ES answers the question: ``\emph{If} things go badly (worse than VaR), how bad can it get on average?''
+
+\textbf{Plots.} Picture the return density $f_R(r)$ (e.g.\ a bell curve). Mark the $\alpha=95\%$ left-tail region (the leftmost $5\%$ of probability mass).
+\begin{itemize}
+    \item \textbf{VaR} is the \emph{point} on the horizontal axis cutting that $5\%$ tail off (i.e.\ the boundary of the shaded region).
+    \item \textbf{ES} is the probability-weighted \emph{average return inside the shaded tail} -- it summarizes the entire shaded region, not just its boundary. ES is therefore always at least as large (in loss) as VaR, and is sensitive to the shape of the tail beyond VaR.
+\end{itemize}
+The crucial visual point is that VaR is ``where the cliff begins,'' ES is ``how deep the cliff is on average.''
+
+\textbf{Solution (ii). Why conditional distributions?} The unconditional distribution of returns treats them as i.i.d.\ -- the same distribution applies regardless of the current state of the market. This is empirically false: \emph{volatility is highly time-varying and persistent} (volatility clustering). Periods of high volatility can have $5\times$ or more the standard deviation of calm periods. 
+
+Consequences of using the unconditional distribution:
+\begin{itemize}
+    \item In calm regimes you \emph{overstate} VaR / ES -- the model says today's risk is the same as the long-run average, but actually it is much lower. You allocate too little risk capital, miss returns.
+    \item In turbulent regimes you \emph{understate} VaR / ES -- a major problem, since this is exactly when accurate risk measurement matters. You under-reserve, and blow up.
+\end{itemize}
+What we want is the \emph{conditional} distribution, $L \mid \mathcal{F}_t$, where $\mathcal{F}_t$ is today's information. This produces a time-varying VaR that rises and falls with current volatility -- the goal of the two-stage approach in Question 3.
+
+\textbf{9.} Discuss at least three severe errors in building and/or using a Value-at-Risk model.
+
+\textbf{Solution.} Below are five well-documented errors; any three suffice for full credit.
+
+\begin{itemize}
+    \item \textbf{Mismatching the forecast horizon and the commitment horizon.} VaR should be computed at the horizon $\Delta t$ over which positions are actually held. A common shortcut is to estimate 1-day VaR and scale by $\sqrt{h}$ (square-root-of-time rule), which is only valid for i.i.d.\ Gaussian returns. In practice: 
+    \begin{itemize}
+        \item Returns are not Gaussian at relevant horizons; tail behaviour at long horizons is qualitatively different.
+        \item Skewness (especially for portfolios) tends to grow with horizon, so square-root scaling \emph{understates} long-horizon VaR.
+        \item Errors in the \emph{mean} (negligible at 1 day) compound and dominate at multi-year horizons -- e.g.\ the pension-fund example where assuming $8\%$ vs.\ $0\%$ expected return makes a realized $\bar r = 0$ look like either a non-event or a tail event over 10 years.
+    \end{itemize}
+    \item \textbf{Computing VaR on risk factors instead of on exposures, when the exposure is nonlinear.} If portfolio value is $V_t = f(z_t)$ with $z_t$ a risk factor (rate, price, GDP), then VaR$(z)$ equals VaR$(V)$ \emph{only} if $f$ is linear. For options, structured products, or any convex/concave payoff, you must compute VaR on the actual P\&L distribution -- otherwise you can be wildly off (e.g.\ short-gamma positions look benign in factor space but are catastrophic in P\&L space).
+    \item \textbf{Assuming a Gaussian distribution.} Almost no financial return series is Gaussian: tails are fatter (positive excess kurtosis), and aggregated portfolio returns are typically left-skewed because correlations rise in stress. A Gaussian model systematically \emph{understates tail risk}, often by a large factor at high quantiles. Better choices: Student-$t$, a mixture of Student-$t$'s (used in this course), generalized Pareto for the tail.
+    \item \textbf{Using unconditional rather than conditional distributions.} Volatility clustering is one of the strongest stylized facts in finance. A constant unconditional distribution overstates risk in calm times and understates it in turbulent times. The conditional approach -- modelling $\sigma_{t+1}\mid\mathcal{F}_t$ via VIX, exponential smoothing, or GARCH, then scaling -- gives a VaR that tracks current market conditions.
+    \item \textbf{Estimating on a non-representative sample.} Calibrating VaR on, say, only post-2010 data, or only on bull-market years, gives an artificially low risk estimate: volatility is biased low, correlations (which spike in crises) are biased low, and the empirical tail simply has no extreme observations. A representative sample must include crisis periods (e.g.\ 2008-09, March 2020); otherwise the model has, by construction, never seen the events it is supposed to warn about.
+\end{itemize}
+
+\end{document}

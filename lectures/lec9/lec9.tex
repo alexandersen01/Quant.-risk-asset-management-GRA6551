@@ -1,0 +1,88 @@
+\documentclass[10pt]{article}
+
+\usepackage{parskip}
+\usepackage[margin=1in]{geometry} 
+\usepackage{amsmath,amsthm,amssymb, graphicx, multicol, array}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{href-ul}
+ 
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+ 
+\newenvironment{problem}[2][Problem]{\begin{trivlist}
+\item[\hskip \labelsep {\bfseries #1}\hskip \labelsep {\bfseries #2.}]}{\end{trivlist}}
+
+\begin{document}
+ 
+\title{Kelly-Thorp criterion II}
+\author{Jakob Sverre Alexandersen\\
+GRA6551 Quantitative Risk and Asset Management\\
+Lecture 9}
+\maketitle
+
+\tableofcontents
+\newpage
+\section{Cont.}
+\begin{itemize}
+    \item Overbetting (setting $f > f^* $) increases volatility and reduces expected \textit{log} returns 
+    \item Sufficiently large overbetting can lead to near-certain ruin, even with a positive hedge ($ \mu > 0 $)
+\end{itemize}
+\textbf{Example}
+\begin{itemize}
+    \item From lesson 6, our simple 1/3, 1/3, 1/3 portfolio has monthly $\sigma = 0.999 / \sqrt{12}, \bar{r} = 0.052 / 12$, annualized Sharpe 0.53. 
+    \item IMPORTANT: This is the historical average, and it is a very big assumption to take it as our forecast (always remember what's relevant is $\mu_{t + 1| t}\text{ and } \sigma_{t + 1|t} $)
+    \item The full Kelly allocation is $f = 5.3 $, with an annualized std of 53\% and drawdowns that few could stomach. It would also be near impossible to leverage that much 
+    \item Notice that the quadratic approximation we are using actually may not work well with this much leverage 
+    \item The half-Kelly is $f = 2.6 $, with 26\% volatility. This is high, but some managers do have this volatility
+    \item Notice that we are assuming that leverage is possible and at the risk-free rate (a higher borroing cost would reduce $\mu_{t + 1| t} $ and hence $f $). If leverage is not possible, in the univariate case, the optimal solution is to set $f $ at $\min(1, f^*) $
+    \item Even half-Kelly has serious drawdowns
+\end{itemize}
+\section{Comments}
+\begin{itemize}
+    \item Even half-Kelly implies more volatility than most funds take and most people are willing to stomach
+    \item The math of compounding implies massive benefits of increasing positions, as long as we avoid overbetting 
+    \item The most important factor is the commitment horizon 
+\end{itemize}
+\section{Comparison with mean-variance optimization}
+The most common approach to portfolio choice is mean-variance optimization. In MV, an investor maximizes
+\begin{gather*}
+    \mathbb{E}[R_p] - \lambda\sigma^2(R_p)
+\end{gather*}
+where $R_p $ is the portfolio return, $\sigma^2(R_p) $ its variance, and $\lambda $ represents the investor's subjective risk-aversion. In our case, $R_p = fR + (1 - f)R_F $, and the solution to the optimization problem is 
+\begin{gather*}
+    f^{MV} = \frac{\mathbb{E}(R - R_f)}{2\lambda\sigma^2(R)}
+\end{gather*}
+which is nearly identical to Kelly solution for $f^* \text{ if } \lambda = 0.5 $. Hence Kelly here looks like MV with $\lambda = 0.5 $ (which is a low degree of risk aversion). 
+\newpage
+\section{Comments on comparison}
+\begin{itemize}
+    \item The similarity to MV is only if the quadratic approximation holds. If ruin or extremely large losses are possible, the similarity is broken 
+    \item The similarity is therefore most likely to hold when considering short commitment horizons 
+    \item The Kelly criterion elucidates the role of under-betting and over-betting, and the importance of avoiding ruin. This is typically lost in MV 
+    \item Most people and organizations cannot say what their $\lambda $ is. Experience and experiments suggests that many cannot translate MV in practice. 
+\end{itemize}
+\section{Kelly for a portfolio of risky assets}
+The extension to the multivariate is fairly straightforward in principle. The general problem is to maximize expected portfolio log returns 
+\begin{gather*}
+    \max_{f_t}\mathbb{E}_t\left[\log\left(1 + f_t^\top R_{t + 1}\right)\right]
+\end{gather*}
+where $f_t $ is now a $(J, 1) $ vector ($J $ is the number of assets) and $R_{t + 1} $ a $(J, 1) $ vector of returns 
+
+Again, we can use the second-order Taylor approximation
+\begin{gather*}
+    \log\left(1 + f_t^\top R_{t + 1}\right)\approx f_t^\top R_{t +1 } - 0.5f_t^\top R_{t +1 }R_{t + 1}^\top f_t,
+\end{gather*}
+so 
+\begin{gather*}
+    \mathbb{E}_t\left[\log\left(1 + f_t^\top R_{t + 1}\right)\right]\approx f_t^\top m_{t|t + 1} - 0.5f_t^\top V_{t|t + 1}f_t
+\end{gather*}
+where $m_{t|t + 1} = \mathbb{E}[R_{t + 1}],\, V_{t|t + 1} = \mathbb{E}\left[R_{t + 1} R_{t + 1}^\top\right]\approx \text{VCV}_t(R_{t + 1}) $. The solution, assuming a risk-free asset with return $R_F $ is availbale, is 
+\begin{gather*}
+    f_t^* = \alpha V_{t|t + 1}^{-1} (m_{t|t + 1} - R_F)
+\end{gather*}
+where $\alpha = 1 $ for full Kelly and 0.5 for half-Kelly 
+\end{document}
+

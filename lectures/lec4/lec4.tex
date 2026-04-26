@@ -1,0 +1,199 @@
+\documentclass[10pt]{article}
+
+\usepackage{parskip}
+\usepackage[margin=1in]{geometry} 
+\usepackage{amsmath,amsthm,amssymb, graphicx, multicol, array}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{href-ul}
+ 
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+ 
+\newenvironment{problem}[2][Problem]{\begin{trivlist}
+\item[\hskip \labelsep {\bfseries #1}\hskip \labelsep {\bfseries #2.}]}{\end{trivlist}}
+
+\begin{document}
+ 
+\title{Some empirical properties of univariate\\financial time series}
+\author{Jakob Sverre Alexandersen\\
+GRA6551 Quantitative Risk and Asset Management\\
+Lecture 4}
+\maketitle
+
+\tableofcontents
+\newpage
+\textbf{Some properties of univariate financial time series}
+\begin{enumerate}
+    \item Tails are much thicker than the Gaussian, especially at short horizons 
+    \item Price changes are not always continuous (prices can jump)
+    \item Weak serial correlation of returns $r $. Weak predictability of returns using other explanatory variables (except perhaps at long horizons)
+    \item Strong and long-lived serial correlation of $|r| \text{ and } r^2 $ (volatility clustering)
+    \item Many log return series are strongly left-skewed 
+    \item The CLT in most cases work very slowly. Skew in particular can initially \textit{grow} with the horizon
+    \item Very slow mean reversion in some important variables (profit margins, valuations, oil prices, etc.)
+\end{enumerate}
+\section{Thick tails}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{image.png}
+    \caption{Example 1: SPY daily log returns 1950-2019. skew = -1.0, kurtosis = 29.8}
+\end{figure}
+\newpage
+\textbf{Example 2: SPY daily log returns 1990-2019. Skew = -0.3, kurtosis = 11.8}
+
+Notice how skew and especially kurtosis move so much in response to a single observation in October 1987. Recall how skew and kurtosis are common but not really good measures of asymmetry and fat tails 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{image2.png}
+\end{figure}
+\section{Price changes are not always continuous}
+\begin{itemize}
+    \item Prices can ``jump''. Around new and at opening, but sometimes just in response to price action
+    \item Gaussianity is not a good approximation even at very short time horizons 
+    \item Infrequently for indexes, routinely for individual instruments
+    \item Circuit breakers are in place for major indexes (e.g., SPY stops trading for 15 mins at -7\%, stop for the day at -20\%, but efts and individual stocks can jump by any amount (kind of false, LULD))
+    \item In practice if prices jump from A to B, it will typically be impossible to execute a transaction at any price other than B
+\end{itemize}
+\section{Weak predictability of returns}
+\begin{itemize}
+    \item We're talking of returns on liquid assets traded on public exchanges
+    \item The correlogram looks flat: individual correlations all close to zero. Today's returns do not predict tomorrow's returns
+    \item Weak (but fairly consistent across asset classes) ``momentum'': 6-12 months past returns (very) weakly predict next month returns. This is the basis for ``trend following'' strategies 
+    \item At ``short'' horizons (up to a quarter), no variable (valuation, interest rates, etc.) has a strong predictive power for returns. At longer horizons (5-10 years) the fit (in terms of $R^2 $) of predictive regressions using some valuation ratios can be high (but we have few independent observations)
+    \item e.g., for SP, OLS gives an expected one-year-ahead return of 0\% at very high (2$\sigma$) valuations, and 18\% at very low ($-2\sigma $) valuations.
+    \item Best known example of valuation ratio: Shiller's CAPE, defined as SP/10 year moving average of earnings. Others: P/Sales, P/book, margin-adjusted CAPE
+\end{itemize}
+\newpage 
+\section{Strong and long-lived serial correlation of absolute and squared returns}
+\begin{itemize}
+    \item Visually, we can see volatility clustering by plotting the time series (high-right corner in the graphs)
+    \item Correlogram of daily $|r| $ for SP: Key features: a) correlation starts low, around 0.3, b) the correlation drops very slowly
+\end{itemize}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{image3.png}
+    \caption{Correlogram of daily $|r|$ for SPY, 1990-2019}
+\end{figure}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{image4.png}
+    \caption{Correlogram of daily realized $\sigma $, computed from intraday data (a much more accurate measurement of volatility)}
+\end{figure}
+\newpage
+\section{Many (but not all) return series are strongly left skewed}
+\begin{itemize}
+    \item The unconditional distribution of many return series is clearly skewed, typically left-skewed
+    \item Strong skew: stock indexes, bank profits 
+    \item Moderate skew: individual stoks, exchange rates, commodities
+    \item The skew is often modest at daily horizon and builds up with the horizon. e.g., monthly returns typically more skewed than daily
+\end{itemize}
+
+\textbf{Returns from illiquid assets can be just as skewed...}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{2026-02-05-09-05-43.png}
+\end{figure}
+
+\section{The CLT in most cases works very slowly}
+\textbf{Skew in particular initially can GROW with the horizon.}
+
+\begin{table}[H]
+    \centering
+    \begin{tabular}{|l|c|c|c|c|}
+    \hline
+    \multicolumn{1}{|c|}{SP log returns} & \multicolumn{2}{c|}{1950--2019} & \multicolumn{2}{c|}{1990--2019} \\
+    \hline
+     & \textit{skew} & \textit{kurt} & \textit{skew} & \textit{kurt} \\
+    \hline
+    1 day     & -1.0 & 29.8 & -0.3 & 11.8 \\
+    1 week    & -0.9 & 12.5 & -0.7 &  9.2 \\
+    1 month   & -0.9 &  7.7 & -1.0 &  8.0 \\
+    1 quarter & -1.0 &  6.5 & -1.3 &  7.9 \\
+    1 year    & -0.9 &  4.4 & -1.4 &  5.8 \\
+    2 years   & -0.8 &  4.2 & -1.0 &  3.9 \\
+    \hline
+    \end{tabular}
+\end{table}    
+\newpage
+\textbf{Dollar-pound exchange rate: moderate skew}
+\begin{table}[H]
+    \centering 
+    \begin{tabular}{|l|c|c|}
+        \hline 
+        \multicolumn{1}{|c|}{dollar-pound log returns} & \multicolumn{2}{c|}{1980-2019}\\\hline 
+        & \textit{skew} & \textit{kurt}\\\hline 
+        1 day & -0.35 & 9.5\\\hline 
+        1 week & -0.5 & 7.2\\\hline 
+        1 month & -0.4 & 5.6\\\hline 
+        1 quarter & -0.5 & 5.2\\\hline 
+        1 year & -0.4 & 3.2\\\hline 
+    \end{tabular}
+\end{table}
+\textbf{Comments: why McNeil et al. (widely used textbook in risk management) conclude that stock returns are approximately symmetric (little skew) and the CLT works somewhat faster than what was shown}
+\begin{enumerate}
+    \item They consider individual stock returns, which are in fact much closer to symmetric than indexes... 
+    \item ... and for indexes, it's just the skewness that disappears (far) more slowly 
+    \item They consider the short sample 1993-2000, one of the greatest bull markets in history. Only good times. One way to understand skewness is a mixture of ``good times'' and ``bad times''. We will see this in part 4 of the exercise at the end of the lesson. 
+\end{enumerate}
+\section{Very slow mean reversion in some impotant variables}
+Often so slow that it is difficult to establish whether the mean has changed. Here are profit margins: 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{2026-02-05-09-21-55.png}
+\end{figure}
+\newpage 
+\textbf{Valuations (here for SPY, showing price / (smoothed earnings)). Very slow}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{2026-02-05-09-22-34.png}
+\end{figure}
+\textbf{Interest rates have historically moved in long waves. US:}
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\textwidth]{2026-02-05-09-23-01.png}
+\end{figure}
+\newpage 
+\subsection{Why slow mean reversion matters for risk management and portfolio selection}
+If the slowly-moving variable has an impact on expected returns, the impact on a point forecast will increase with the horizon. If we omit this variable from our models, the forecast error increases with the horizon. Let's revisit the pension funds example. Suppose that the correct model for stock returns is:
+\begin{gather*}
+    r_{t + 1} = \beta_0 + \beta_1v_t + \epsilon_t
+\end{gather*}
+where $v_t $ is a slowly moving variable like a valuation ratio. Our forecaster omits this variable, and uses 
+\begin{gather*}
+    r_{t + 1} = \gamma_0 + \epsilon_t
+\end{gather*}
+WLOG, assume that $\bar{v} = 0 $. Since $v_t $ is very slow moving, we can approximately keep it constant in the forecasting horizon $(v_t = v_{t + 1} = v_{t + 2}...)$. Then the correct expected cumulative return $h $ steps ahead is approximately
+\begin{gather*}
+    \mathbb{E}\left[p_{t + h} - p_t | v_t\right] \equiv\sum_{i = i}^{h}\mathbb{E}\left[r_{t + i} | v_t\right]\approx h\beta_0 + h\beta_1v_t
+\end{gather*}
+... while our forecaster uses 
+\begin{gather*}
+    \mathbb{E}\left[p_{t + h} - p_t\right] \equiv\sum_{i = i}^{h}\mathbb{E}\left[r_{t + i}\right]\approx h\beta_0
+\end{gather*}
+and gets the point forecast wrong by $h\beta_1v_t $ (increasing as $h $). This is obviously a sub-optimal forecast for portfolio selection. It can also become a problem for risk management because at long horizons the mean of $(p_{t + h} - p_t) $, which grows with $h $, dominates its standard deviation, which grows as $\sqrt{h\sigma}$, making it possible for a realization to end up in the tail of the forecast distribution. 
+\subsection{More reasons why slow mean reversion matters for risk management and portfolio management}
+\begin{itemize}
+    \item Very slow mean reversion means that often the personal experience of many market participants does not include a complete cycle (peak to peak or bottom to bottom)
+    \item Even those considering long-term data may, in real time, claim that ``this time is different'', that something has changed. And sometimes it has. It is very difficult statistically to decide whether the mean of a very slow-moving variable has changed or not (if the null hypothesis is that the mean is the same, it is unlikely to be rejected, but the null that the mean is, say 50\% higher, may also be difficult to reject)
+    \item ``Career risk'' (risk of losing your job), ``business risk'' (risk of losing your clients), ``benchmark risk'' (risk of underperforming the reference benchmark and be fired or losing clients) become much more acute for anybody deviating from the majority (typically based on the last few years of data). The advantages from using the right ``model'' may take a long time to show. 
+\end{itemize}
+\newpage 
+\section{On tests of normality}
+\begin{itemize}
+    \item Many risk management books have some statisical tests where the null hypothesis is a Gaussian distribution
+    \item Don't bother. Almost nothing is Gaussian in finance 
+    \item Do remember: a test can reject but not accept (asymmetry of statistical knowledge). If such a test strongly rejects, we are confident that the distribution is not Gaussian. If the test does not reject, we cannot conclude that the distribution is Gaussian
+    \item For example, you could use a student-T distribution with df = 8 as your null hypothesis, and maybe that would not be rejected either...
+\end{itemize}
+\section{On VaR and forecasting horizon}
+\begin{itemize}
+    \item When VaR or ES is needed at several horizons (e.g., 1 day and 10 days), it is not uncommon to compute the $\sigma \text{ for } h = 1 $, and then setting $\hat{\sigma} \approxeq \sqrt{h\hat{\sigma}}(1) $, assuming a distribution (typically the Gaussian) and computing $\text{VaR}(h) $
+    \item This approach is correct for i.i.d. Gaussian variables (so that the distribution is Gaussian \textit{at all horizons}), but is in general incorrect for financial variables since a) the distribution is not Gaussian at most relevant horizons, b) for distributions that become more skewed at longer horizons, the $\text{VaR}(h) $ is likely to be substantially underestimated. Setting $\text{VaR}(h) = \sqrt{h}\text{VaR}(1) $ is also incorrect in general.
+    \item Better to either use the empirical distribution at the horizon of interest, or use a model that can match the empirical distribution at all horizons of interest. 
+\end{itemize}
+
+
+\end{document}

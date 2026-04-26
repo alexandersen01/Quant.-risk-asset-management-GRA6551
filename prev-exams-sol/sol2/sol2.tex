@@ -1,0 +1,129 @@
+\documentclass[10pt]{article}
+
+\usepackage{parskip}
+\usepackage[margin=1in]{geometry} 
+\usepackage{amsmath,amsthm,amssymb, graphicx, multicol, array}
+\usepackage{enumitem}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{float}
+\usepackage{href-ul}
+ 
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+ 
+\newenvironment{problem}[2][Problem]{\begin{trivlist}
+\item[\hskip \labelsep {\bfseries #1}\hskip \labelsep {\bfseries #2.}]}{\end{trivlist}}
+
+\begin{document}
+ 
+\title{Final 2025}
+\author{Jakob Sverre Alexandersen\\
+GRA6551 Quantitative Risk and Asset Management}
+\maketitle
+\textbf{1.} Prove that the minimum variance portfolio (MVP) cannot be equivalent to the mean-variance portfolio (MV) if different assets do not have the same expected return. 
+
+\textbf{Solution:} Suppose that the assets in each portfolio are uncorrelated with the same variance. Then, the weights of the MVP are given by 
+\begin{gather*}
+    w_i^\text{MVP} = \frac{1}{N},
+\end{gather*}
+note that the weights do not depend on expected return. 
+
+The MV portfolio maximizes the Sharpe ratio, and the optimal weights are:
+\begin{gather*}
+    w_i^\text{MV} = \frac{E(R_i)}{\sigma^2}
+\end{gather*}
+These are not the same. 
+
+Assume we hold two assets, with $E(R_1) = 0.05,\, E(R_2) = 0.1,\,\sigma^2 = 1 $
+
+MVP: $w_1 = w_2 = 0.5 $
+
+Trivially, the weights are not the same for the MV-optimal portfolio, unless the expected returns are the same, which they are not \qed
+\newpage
+\textbf{2. }Suppose that a risky asset has $P_T = P_0 $ after $ T $ periods, where $P $ is the asset price. How is it possible for an allocation to this asset to produce strictly average log returns (and hence final wealth?) What range of values could this allocation take?
+
+The situation here is that we have an asset that starts and ends at the same price. So obviously we do not buy at $T_0 $ and hold all the way until $T $. However, given the fact that the asset is risky, it has positive volatility. We utilize the fact that zero log return plus positive volatility is positive arithemtic return, which is harvested by rebalancing (buying low, selling high -- volatility pumping). Trivially, we may allocate strictly between 0 and 1 to generate strictly positive average log returns, and hence final wealth. This is because at 0 we obviously hold nothing, and at 1 we just hold the asset and never generate log return. In between, we rebalance and generate wealth. 
+
+\textbf{3. }i) Describe the two-stage approach to computing VaR and ES, first in general terms, and then with the specific choices we made in this course. ii) What are some advantages to this approach?
+\begin{enumerate}
+    \item Raw financial returns are not i.i.d. -- they exhibit volatility clustering. If we computed VaR and ES directly from the raw distribution, we would get an unconditional measure that says ``on an average day, the worst 1\% loss looks like X,'' but we would ignore what kind of day it actually is. In a calm period, we would overestimate risk, and vice versa for a turbulent period. What we actually want is the conditional distribution -- the distribution given the current information set. 
+
+    The trick here is to split the modeling problem into two pieces that are easier to handle than the joint problem. First we model time-varying volatility, and then we model the standardized returns. Finally we put it together: to get next period's VaR, we take a quantile from the fitted distribution of standardized returns and scale it up by this period's volatility forecast. ES is the same idea, but we instead average everything beyond that quantile instead of just reading it off, basically answering ``if shit hits the fan, how hard can it hit?''
+
+    The specific choices in this course is for stage 1 we either take the VIX (when working with S\&P500, since the VIX is built from options prices and therefore gives a market-implied volatility forecast), or we use exponential smoothing of past sqaured returns. Then in stage 2 we use a mixture of two student-t distrubtions fit to the standardized returns. The two components capture a ``good state'' (high mean, low variance) and a ``bad state'' (low mean, high variance), which together produce both \textbf{fat tails and skewness}.
+    \item Some advantages with this approach is that we get robust tail estimates \textbf{because getting the distribution right matters more than getting the volatility right}. The method is fairly modular and simple, and both tools can be improved independently. Another thing is that modeling raw, non-i.i.d. returns is hard, so we break it down into two easier sub-problems. 
+\end{enumerate}
+
+\textbf{4. }i) Derive the second-order approximation to the Kelly criterion for the single-asset case. ii) When is this approximation accurate?
+\newpage
+\textbf{5. }i) What is a factor model for returns? When is it used? Write down the main equations. ii) How can it be used to compute the VaR of a portfolio?
+\begin{enumerate}
+    \item The basic idea is that instead of modeling each asset's return independently, a factor model assumes that returns are driven by a small number of common factors plus asset-specific noise. For a portfolio of $J $ assets, this reduces the dimensionality of the problem from $J $ separate return processes down to $K \ll J $ factor processes plus $J $ loadings. 
+
+    It can be used for dimensionality reduction as univariate modeling is much easier than multivariate modeling. We can also use it to attribute risk, so that we can decompose portfolio risk into contributions from each factor and from idiosyncratic risk. 
+
+    \begin{gather*}
+        R_{it} = \alpha_i + \beta_i f_t + \epsilon_{it}
+    \end{gather*}
+    \item VaR answers ``what is the worst loss that I am likely to see over the next period with 99\% confidence?'' The factor model says that stocks don't move independently, and they don't all have unique relationships with each other either. Instead, they all move together because they are all riding on a few common waves. Interest rates and GDP are some of the drivers. Each stock just has its own sensitivity to each wave. So instead of tracking each stock separately, we identify a few common drivers (factors), measure how sensitive each stock is to each factor (loadings), and then the idiosyncratic (whatever the factors don't explain -- this can be CEO changes, phones exploding etc) factors essentially all cancel each other out. 
+
+    The first step is to figure out how your portfolio as a whole is exposed to each factor. Then we figure out how the factors themselves behave, and lastly we figure out the leftover idiosyncratic risk. Finally we put it all together and boom we have the portfolio risk.
+
+    A factor model says ``most of what is going on with the SPY is just them all responding differently to the same few economic drivers.'' So instead of modeling 500 stocks, we model a handful of drivers, then project the portfolio's exposure onto those drivers. VaR becomes a problem about the distribution of the factors (much simpler, since there are only a few), combined with a small correction for what the factors don't explain
+\end{enumerate}
+
+\textbf{8.} i) Provide a formal definition of VaR and Expected Shortfall, then illustrate the concepts using plots. ii) Discuss the need to use conditional distribution of returns 
+\begin{enumerate}
+    \item VaR: A financial metric that estimates the maximum potential loss in value of a portfolio over a specific time frame, with a given confidence level. Given a confidence level $\alpha \in (0, 1) $, the VaR at level $\alpha $ is the \textbf{quantile} of the loss distribution such that the probability of the loss exceeding that value is at most $1 - \alpha $. So VaR is the loss that is \textbf{not exceeded} with probability $\alpha $. 
+
+    Expected shortfall: Given a confidence level $\alpha $, ES is the expected loss conditional on the loss exceeding VaR. It answers ``if things go bad, how bad can they get?''
+
+    The VaR tells us the threshold -- ``what is the worst loss at this confidence level?'' And ES tells us the average of what happens beyond that threshold. 
+
+    Picture this: VaR: Bell curve around 1, left tail shaded which contains 5\% of total curve, this is $\sim 0.82$. The ES goes all the way from $\sim 0.82$ to the left of the curve, telling us how bad it actually can get. (ES averages over outcomes that are all at least as bad as VaR)
+    \item The unconditional distribution treats returns as i.i.d. -- it assumes the same distribution applies regardless of the market state, which is clearly wrong. Periods of high volatility can have over five times the std as periods of low volatility. Using the unconditional distribution would therefore understate (overstate) VaR and ES in periods of low (high) volatility.
+
+    What we want is the conditional distribution, which conditions on the current information set. This gives us a time-varying VaR that is high when it should be and low when it should be. 
+\end{enumerate}
+\newpage 
+\textbf{9.} Discuss at least three severe errors in building and/or using a VaR model 
+
+\begin{itemize}
+    \item Not matching the forecast horizon to the commitment horizon 
+
+    The idea is that the risk-management horizon $\Delta_t $ should reflect the time period over which you are actually committed to holding the portfolio. 
+
+    It matters because a common shortcut is to estimate VaR at a short horiozon (e.g., 1 day) and then scale it up using the square-root-of-time rule: $\text{VaR}(h) = h\times \text{VaR}(1) $ -- this is only correct for i.i.d. Gaussian variables. For financial returns:
+    \begin{itemize}
+        \item The distribution is not Gaussian at most relevant horizons 
+        \item Returns become more skewed at longer horizons (especially portfolio returns), so VaR$(h)$ will be \textbf{substantially underestimated} by square-root scaling 
+        \item Even if the variance forecast is rougly right, an error in the mean of the distribution -- which is negligble at short horizons -- compounds over time and becomes dominant. The pension fund example from lecture 2 illustrates this starkly: at a 10-year horizon, a fund forecasting $\mu^F = 8\% $ annualized would view a realized $\bar{r} = 0 $ as a 2-nd percentile event, while qualified asset managers consider $\mu^F \approx 0 $ realistic. This mismatch is modest over a quarter but catastrophic over a decade 
+    \end{itemize}
+    \item Formulating VaR in terms of risk factors rather than exposure, when exposure is nonlinear
+
+    This comes from the discussion of the relationship $V_t = f(z_t) $, where $z_t $ is a risk factor and $f(\cdot) $ is the exposure function. 
+
+    The error: computing VaR on $z_t $ (the risk factor -- e.g., interest rates, property prices, GDP) instead of on $V_t = f(z_t) $ (the actual portfolio value). The two are only the same when $f $ is linear. 
+    \item Assuming a Gaussian distribution 
+
+    The error here is modeling returns as normally distributed when they are not, which leads to systematic underestimation of tail risk. This matters because: 
+    \begin{itemize}
+        \item Nearly all financial log-return distributions have thicker tails than the Gaussian, and many are strongly skewed. 
+        \item Even if individual asset returns are rougly symmetric, portfolio returns can be highly skewed because correlations increase in times of stress. 
+        \item Better alternatices exist: student-t 
+    \end{itemize}
+    \item Using unconditional distributions rather than conditional (modelling volatility)
+
+    The error here is treating the return distribution as constant over time (i.i.d.), ignoring the well-documented phenomenon of volatility clustering. 
+    \begin{itemize}
+        \item Volatility clustering is one of the strongest stylized facts of financial returns: periods of high volatility tend to be followed by more volatility, and vice versa. 
+        \item What tou actually want is the conditional distribution, which conditions on the current information set. This gives us a time-varying VaR that is high when it should be and low when it should be 
+    \end{itemize}
+    \item Estimating on a non-representative sample, particularly one that does not include periods on crisis/failing markets 
+
+    The error here is calibrating the VaR on a sample period that does not include stress events, resulting in an overly optimistic model. If we estimate on only calm data, we underestimate volatility, correlations (which increase dramatically in stress periods), and completely miss the left tail of the distribution
+\end{itemize}
+
+
+\end{document}
